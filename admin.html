@@ -1,0 +1,5029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | MAasty ULTRA+</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+
+<style>
+  /* ═══════════════════════════════════════════════════════════
+     RESET & VARIABLES
+  ═══════════════════════════════════════════════════════════ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --secondary: #a855f7;
+    --secondary-light: #c084fc;
+    --accent: #ec4899;
+    --cyan: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --input-bg: rgba(255, 255, 255, 0.05);
+    --input-border: rgba(255, 255, 255, 0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #4c1d95 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.3) 0%, transparent 50%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     LOGIN SCREEN
+  ═══════════════════════════════════════════════════════════ */
+  .login-container {
+    position: relative; z-index: 1;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 32px;
+    padding: 3rem 2.5rem;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    animation: fadeIn 0.6s ease;
+    margin-top: 10vh;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-icon {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2.2rem;
+    box-shadow: 0 20px 50px rgba(99, 102, 241, 0.5);
+    animation: pulse 2.5s ease-in-out infinite;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .login-container h1 {
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #a5b4fc, #c4b5fd, #f0abfc);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .login-container .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .form-group { margin-bottom: 1.2rem; position: relative; }
+  .form-group label {
+    display: block; margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    background: var(--input-bg);
+    border: 2px solid var(--input-border);
+    border-radius: 14px;
+    color: white;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+  }
+  .form-group .input-icon {
+    position: absolute;
+    left: 1.1rem; bottom: 1rem;
+    color: var(--primary);
+    font-size: 1.1rem;
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 1.1rem;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.4s;
+    margin-top: 1rem;
+    box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4);
+    font-family: 'Poppins', sans-serif;
+  }
+  .login-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 25px 60px rgba(99, 102, 241, 0.6);
+  }
+
+  .error-msg {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    padding: 0.9rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    display: none;
+    text-align: center;
+  }
+  .error-msg.show { display: block; animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-top: 1.5rem;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     DASHBOARD
+  ═══════════════════════════════════════════════════════════ */
+  .dashboard {
+    display: none;
+    position: relative;
+    z-index: 1;
+    max-width: 1500px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 32px;
+    padding: 2rem;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    margin: 2rem 0;
+  }
+  .dashboard.active { display: block; animation: fadeIn 0.5s ease; }
+
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--input-border);
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .dashboard-header h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: linear-gradient(135deg, #a5b4fc, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .dashboard-header h1 i { -webkit-text-fill-color: var(--primary); }
+
+  .header-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+  /* ═══════════════════════════════════════════════════════════
+     BUTTONS
+  ═══════════════════════════════════════════════════════════ */
+  .btn-sm {
+    padding: 0.7rem 1.3rem;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Poppins', sans-serif;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(99, 102, 241, 0.6);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: white;
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+  }
+  .btn-success:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(16, 185, 129, 0.6);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, var(--danger), #dc2626);
+    color: white;
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+  }
+  .btn-danger:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(239, 68, 68, 0.6);
+  }
+
+  .btn-warning {
+    background: linear-gradient(135deg, var(--warning), #d97706);
+    color: white;
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+  }
+  .btn-warning:hover { transform: translateY(-3px); }
+
+  .btn-outline {
+    background: var(--input-bg);
+    color: #cbd5e1;
+    border: 1px solid var(--input-border);
+  }
+  .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-3px);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     STATS WIDGETS
+  ═══════════════════════════════════════════════════════════ */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-widget {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-widget::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .stat-widget:hover {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-4px);
+  }
+  .stat-widget:hover::before { transform: scaleX(1); }
+
+  .stat-widget i {
+    font-size: 1.6rem;
+    color: var(--primary-light);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .stat-widget .value {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a5b4fc, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-widget .label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-top: 0.3rem;
+    font-weight: 600;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     TABS NAVIGATION
+  ═══════════════════════════════════════════════════════════ */
+  .tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--input-border);
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99, 102, 241, 0.4) transparent;
+  }
+  .tabs::-webkit-scrollbar { height: 6px; }
+  .tabs::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.4);
+    border-radius: 10px;
+  }
+
+  .tab-btn {
+    padding: 0.8rem 1.2rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Poppins', sans-serif;
+    border-radius: 12px 12px 0 0;
+  }
+  .tab-btn:hover {
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .tab-btn.active {
+    color: var(--primary-light);
+    border-bottom-color: var(--primary);
+    background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.08));
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+  /* ═══════════════════════════════════════════════════════════
+     SECTION CARDS
+  ═══════════════════════════════════════════════════════════ */
+  .section-card {
+    background: rgba(99, 102, 241, 0.06);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 24px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-card h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.15rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #c4b5fd;
+    font-weight: 700;
+  }
+
+  .section-card h3 {
+    color: #c4b5fd;
+    font-size: 1rem;
+    margin: 1.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     FORMS
+  ═══════════════════════════════════════════════════════════ */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .form-row.full { grid-template-columns: 1fr; }
+  .form-row.three { grid-template-columns: repeat(3, 1fr); }
+  .form-row.four { grid-template-columns: repeat(4, 1fr); }
+
+  .form-row label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+
+  .form-row input,
+  .form-row textarea,
+  .form-row select {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    background: var(--input-bg);
+    border: 2px solid var(--input-border);
+    border-radius: 12px;
+    color: white;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+
+  .form-row input:focus,
+  .form-row textarea:focus,
+  .form-row select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+  }
+
+  .form-row textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  .form-row textarea.urdu {
+    font-family: 'Noto Nastaliq Urdu', sans-serif;
+    direction: rtl;
+    line-height: 2.2;
+  }
+
+  .form-row select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%236366f1' d='M6 8L1 3h10z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    cursor: pointer;
+  }
+
+  .field-hint {
+    color: #64748b;
+    font-size: 0.75rem;
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     TOGGLE SWITCHES (Feature Enable/Disable)
+  ═══════════════════════════════════════════════════════════ */
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .toggle-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1.1rem;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+    transition: all 0.3s;
+  }
+
+  .toggle-item:hover {
+    background: rgba(99, 102, 241, 0.08);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  .toggle-item-info {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toggle-item-info i {
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2));
+    color: var(--primary-light);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .toggle-item-info span {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Custom Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255, 255, 255, 0.15);
+    transition: 0.3s;
+    border-radius: 50px;
+    border: 1px solid var(--input-border);
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .switch input:checked + .slider {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-color: transparent;
+  }
+
+  .switch input:checked + .slider:before {
+    transform: translateX(22px);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     IMAGE UPLOAD BOX
+  ═══════════════════════════════════════════════════════════ */
+  .img-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.2rem;
+    background: var(--input-bg);
+    border: 2px dashed rgba(99, 102, 241, 0.35);
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    transition: all 0.3s;
+  }
+
+  .img-upload-box:hover {
+    border-color: rgba(99, 102, 241, 0.6);
+    background: rgba(99, 102, 241, 0.05);
+  }
+
+  .img-upload-box .preview-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 14px;
+    object-fit: contain;
+    background:
+      linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.05) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.05) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    border: 2px solid var(--input-border);
+    flex-shrink: 0;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--secondary);
+  }
+
+  .img-upload-box .upload-info {
+    flex: 1;
+    min-width: 150px;
+  }
+  .img-upload-box .upload-info h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+    font-weight: 700;
+  }
+  .img-upload-box .upload-info p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .img-upload-box input[type="file"] { display: none; }
+
+  /* ═══════════════════════════════════════════════════════════
+     TIPS BOXES
+  ═══════════════════════════════════════════════════════════ */
+  .tips-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: #86efac;
+    line-height: 1.7;
+  }
+  .tips-box strong { color: #4ade80; }
+  .tips-box.purple {
+    background: rgba(168, 85, 247, 0.08);
+    border-color: rgba(168, 85, 247, 0.3);
+    color: #d8b4fe;
+  }
+  .tips-box.orange {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fcd34d;
+  }
+  .tips-box.red {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+  }
+  .tips-box.blue {
+    background: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.3);
+    color: #93c5fd;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     COLOR THEMES
+  ═══════════════════════════════════════════════════════════ */
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .theme-card {
+    padding: 1rem;
+    background: var(--input-bg);
+    border: 2px solid var(--input-border);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+  }
+
+  .theme-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(99, 102, 241, 0.5);
+  }
+
+  .theme-card.active {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+  }
+
+  .theme-preview {
+    display: flex;
+    gap: 4px;
+    height: 40px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.7rem;
+  }
+  .theme-preview div { flex: 1; }
+  .theme-card h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .color-input-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .color-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .color-input-wrap label {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+
+  .color-input-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem;
+    background: var(--input-bg);
+    border: 2px solid var(--input-border);
+    border-radius: 12px;
+  }
+
+  .color-input-inner input[type="color"] {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .color-input-inner input[type="text"] {
+    flex: 1;
+    padding: 0.5rem;
+    background: transparent;
+    border: none;
+    color: white;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+  }
+  .color-input-inner input[type="text"]:focus { outline: none; }
+
+  /* ═══════════════════════════════════════════════════════════
+     RANGE SLIDERS
+  ═══════════════════════════════════════════════════════════ */
+  input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.1);
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0.5rem 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.5);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    cursor: pointer;
+    border: none;
+  }
+
+  .range-value {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    background: rgba(99, 102, 241, 0.2);
+    border-radius: 8px;
+    color: var(--primary-light);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-left: 0.5rem;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     UPLOAD AREA (Large)
+  ═══════════════════════════════════════════════════════════ */
+  .upload-area {
+    background: rgba(99, 102, 241, 0.08);
+    border: 2px dashed rgba(99, 102, 241, 0.4);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+
+  .upload-area:hover, .upload-area.dragover {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: var(--primary);
+    transform: scale(1.01);
+  }
+
+  .upload-area i {
+    font-size: 3.5rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .upload-area h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .upload-area p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .upload-area input[type="file"] { display: none; }
+
+  /* ═══════════════════════════════════════════════════════════
+     PROJECT ITEMS LIST
+  ═══════════════════════════════════════════════════════════ */
+  .projects-list {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--input-border);
+  }
+
+  .projects-list h3 {
+    margin-bottom: 1.2rem;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+  }
+
+  .project-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--input-bg);
+    border-radius: 14px;
+    margin-bottom: 0.8rem;
+    align-items: center;
+    border: 1px solid var(--input-border);
+    transition: all 0.3s;
+  }
+
+  .project-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateX(5px);
+  }
+
+  .project-item img {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--input-border);
+  }
+
+  .project-item .info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .project-item .info h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 700;
+  }
+
+  .project-item .info p {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .project-item .item-actions {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .project-item .edit-btn,
+  .project-item .delete-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    border: 1px solid;
+  }
+
+  .project-item .edit-btn {
+    background: rgba(99, 102, 241, 0.15);
+    color: #a5b4fc;
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+  .project-item .edit-btn:hover {
+    background: var(--primary);
+    color: white;
+    transform: scale(1.15);
+  }
+
+  .project-item .delete-btn {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+  .project-item .delete-btn:hover {
+    background: var(--danger);
+    color: white;
+    transform: scale(1.15);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+  }
+  .empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+    display: block;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     CHARTS CONTAINER
+  ═══════════════════════════════════════════════════════════ */
+  .chart-container {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    height: 300px;
+  }
+
+  .chart-container canvas {
+    max-height: 100%;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     DATA TABLE
+  ═══════════════════════════════════════════════════════════ */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .data-table th {
+    background: rgba(99, 102, 241, 0.1);
+    color: #c4b5fd;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    padding: 0.9rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--input-border);
+    color: var(--text);
+  }
+
+  .data-table tr:hover td {
+    background: rgba(99, 102, 241, 0.05);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge.success { background: rgba(16, 185, 129, 0.2); color: #4ade80; }
+  .badge.warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+  .badge.danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .badge.info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+
+  /* ═══════════════════════════════════════════════════════════
+     QUILL EDITOR
+  ═══════════════════════════════════════════════════════════ */
+  .ql-toolbar {
+    background: var(--input-bg) !important;
+    border: 2px solid var(--input-border) !important;
+    border-radius: 12px 12px 0 0 !important;
+  }
+  .ql-container {
+    background: var(--input-bg) !important;
+    border: 2px solid var(--input-border) !important;
+    border-top: none !important;
+    border-radius: 0 0 12px 12px !important;
+    color: white !important;
+    font-family: 'Inter', sans-serif !important;
+    min-height: 250px;
+  }
+  .ql-editor {
+    color: white !important;
+    min-height: 250px;
+  }
+  .ql-editor.ql-blank::before {
+    color: rgba(255,255,255,0.4) !important;
+  }
+  .ql-snow .ql-stroke { stroke: #cbd5e1 !important; }
+  .ql-snow .ql-fill { fill: #cbd5e1 !important; }
+  .ql-snow .ql-picker { color: #cbd5e1 !important; }
+  .ql-snow .ql-picker-options {
+    background: #1e293b !important;
+    border-color: var(--input-border) !important;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     CROPPER MODAL
+  ═══════════════════════════════════════════════════════════ */
+  .cropper-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(20px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .cropper-modal.active { display: flex; }
+
+  .cropper-content {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid var(--input-border);
+  }
+
+  .cropper-content h2 {
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.4rem;
+  }
+
+  .cropper-image-container {
+    max-height: 400px;
+    margin-bottom: 1rem;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .cropper-image-container img {
+    display: block;
+    max-width: 100%;
+  }
+
+  .cropper-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .cropper-controls button {
+    padding: 0.6rem 1rem;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .cropper-controls button:hover {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: var(--primary);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     VIDEO RECORDER
+  ═══════════════════════════════════════════════════════════ */
+  .video-preview {
+    width: 100%;
+    max-height: 400px;
+    border-radius: 16px;
+    background: #000;
+    margin-bottom: 1rem;
+    border: 2px solid var(--input-border);
+  }
+
+  .recorder-controls {
+    display: flex;
+    gap: 0.8rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .record-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--danger), #b91c1c);
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 40px rgba(239, 68, 68, 0.4);
+  }
+  .record-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 20px 50px rgba(239, 68, 68, 0.6);
+  }
+  .record-btn.recording {
+    animation: recPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes recPulse {
+    0%, 100% { box-shadow: 0 15px 40px rgba(239, 68, 68, 0.4); }
+    50% { box-shadow: 0 15px 60px rgba(239, 68, 68, 0.8), 0 0 0 15px rgba(239, 68, 68, 0.2); }
+  }
+
+  .recording-timer {
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--danger);
+    margin-bottom: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     TOAST
+  ═══════════════════════════════════════════════════════════ */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: white;
+    padding: 1.1rem 1.6rem;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(16, 185, 129, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-weight: 600;
+    z-index: 10000;
+    transform: translateX(150%);
+    transition: transform 0.5s;
+    max-width: 90%;
+    font-family: 'Poppins', sans-serif;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.error {
+    background: linear-gradient(135deg, var(--danger), #dc2626);
+    box-shadow: 0 20px 50px rgba(239, 68, 68, 0.5);
+  }
+  .toast.warning {
+    background: linear-gradient(135deg, var(--warning), #d97706);
+    box-shadow: 0 20px 50px rgba(245, 158, 11, 0.5);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MODAL
+  ═══════════════════════════════════════════════════════════ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    padding: 1rem;
+  }
+  .modal.active { display: flex; }
+
+  .modal-content {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 750px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border: 1px solid var(--input-border);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .modal-content h2 {
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .code-block {
+    background: #0a0f1e;
+    padding: 1.2rem;
+    border-radius: 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    color: #a5b4fc;
+    word-break: break-all;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    margin-bottom: 1rem;
+    white-space: pre-wrap;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MOBILE RESPONSIVE
+  ═══════════════════════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    .form-row.three,
+    .form-row.four { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .login-container { padding: 2rem 1.5rem; margin-top: 5vh; }
+    .dashboard { padding: 1.2rem; border-radius: 24px; }
+    .form-row,
+    .form-row.three,
+    .form-row.four { grid-template-columns: 1fr; }
+    .color-input-row { grid-template-columns: 1fr; }
+    .dashboard-header { flex-direction: column; align-items: flex-start; }
+    .header-actions { width: 100%; }
+    .btn-sm { flex: 1; justify-content: center; }
+    .tabs { gap: 0.2rem; }
+    .tab-btn { padding: 0.6rem 0.8rem; font-size: 0.75rem; }
+    .tab-btn i { display: none; }
+    .themes-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .toggle-grid { grid-template-columns: 1fr; }
+    .toast { bottom: 15px; right: 15px; left: 15px; max-width: none; }
+    .data-table {
+      font-size: 0.75rem;
+      display: block;
+      overflow-x: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div class="login-container" id="loginScreen">
+  <div class="login-icon"><i class="fas fa-lock"></i></div>
+  <h1>Admin Panel</h1>
+  <p class="subtitle">MAasty ULTRA+ Control Center</p>
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="form-group">
+    <label>Password</label>
+    <i class="fas fa-key input-icon"></i>
+    <input type="password" id="passwordInput" placeholder="Enter admin password" autofocus>
+  </div>
+  <button class="login-btn" id="loginBtn">
+    <i class="fas fa-sign-in-alt"></i> Login
+  </button>
+  <p class="hint"><i class="fas fa-shield-alt"></i> Secure admin access</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN DASHBOARD
+═══════════════════════════════════════════════════════════ -->
+<div class="dashboard" id="dashboard">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <div class="dashboard-header">
+    <h1><i class="fas fa-crown"></i> MAasty ULTRA+</h1>
+    <div class="header-actions">
+      <button class="btn-sm btn-outline" id="viewSiteBtn">
+        <i class="fas fa-external-link-alt"></i> View Site
+      </button>
+      <button class="btn-sm btn-success" id="exportAllBtn">
+        <i class="fas fa-download"></i> Backup
+      </button>
+      <button class="btn-sm btn-danger" id="logoutBtn">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════ STATS ROW ═══════════ -->
+  <div class="stats-row">
+    <div class="stat-widget" onclick="switchTab('visitors')">
+      <i class="fas fa-users"></i>
+      <div class="value" id="statVisitors">0</div>
+      <div class="label">Visitors</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('projects')">
+      <i class="fas fa-images"></i>
+      <div class="value" id="statProjects">0</div>
+      <div class="label">Projects</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('blog')">
+      <i class="fas fa-newspaper"></i>
+      <div class="value" id="statBlog">0</div>
+      <div class="label">Blog Posts</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('sales')">
+      <i class="fas fa-dollar-sign"></i>
+      <div class="value" id="statSales">0</div>
+      <div class="label">Total Sales</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('chatHistory')">
+      <i class="fas fa-comments"></i>
+      <div class="value" id="statChats">0</div>
+      <div class="label">Chats</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('newsletter')">
+      <i class="fas fa-envelope"></i>
+      <div class="value" id="statSubscribers">0</div>
+      <div class="label">Subscribers</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('reviews')">
+      <i class="fas fa-star"></i>
+      <div class="value" id="statReviews">0</div>
+      <div class="label">Reviews</div>
+    </div>
+    <div class="stat-widget" onclick="switchTab('appointments')">
+      <i class="fas fa-calendar-check"></i>
+      <div class="value" id="statAppointments">0</div>
+      <div class="label">Bookings</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TABS ═══════════ -->
+  <div class="tabs" id="tabsContainer">
+    <button class="tab-btn active" data-tab="profile"><i class="fas fa-user"></i> Profile</button>
+    <button class="tab-btn" data-tab="logo"><i class="fas fa-image"></i> Logo</button>
+    <button class="tab-btn" data-tab="photo"><i class="fas fa-camera"></i> Photo</button>
+    <button class="tab-btn" data-tab="theme"><i class="fas fa-palette"></i> Theme</button>
+    <button class="tab-btn" data-tab="video"><i class="fas fa-video"></i> Video</button>
+    <button class="tab-btn" data-tab="audio"><i class="fas fa-volume-up"></i> Audio</button>
+    <button class="tab-btn" data-tab="voiceAssistant"><i class="fas fa-robot"></i> Voice AI</button>
+    <button class="tab-btn" data-tab="chat"><i class="fas fa-comments"></i> Chat</button>
+    <button class="tab-btn" data-tab="whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+    <button class="tab-btn" data-tab="email"><i class="fas fa-envelope"></i> Email</button>
+    <button class="tab-btn" data-tab="analytics"><i class="fas fa-chart-line"></i> Analytics</button>
+    <button class="tab-btn" data-tab="visitors"><i class="fas fa-users"></i> Visitors</button>
+    <button class="tab-btn" data-tab="sales"><i class="fas fa-dollar-sign"></i> Sales</button>
+    <button class="tab-btn" data-tab="projects"><i class="fas fa-images"></i> Projects</button>
+    <button class="tab-btn" data-tab="cropper"><i class="fas fa-crop"></i> Cropper</button>
+    <button class="tab-btn" data-tab="blog"><i class="fas fa-newspaper"></i> Blog</button>
+    <button class="tab-btn" data-tab="videoRecorder"><i class="fas fa-record-vinyl"></i> Recorder</button>
+    <button class="tab-btn" data-tab="chatHistory"><i class="fas fa-history"></i> Messages</button>
+    <button class="tab-btn" data-tab="newsletter"><i class="fas fa-envelope-open-text"></i> Newsletter</button>
+    <button class="tab-btn" data-tab="appointments"><i class="fas fa-calendar-check"></i> Bookings</button>
+    <button class="tab-btn" data-tab="reviews"><i class="fas fa-star"></i> Reviews</button>
+    <button class="tab-btn" data-tab="payment"><i class="fas fa-credit-card"></i> Payment</button>
+    <button class="tab-btn" data-tab="pwa"><i class="fas fa-mobile-alt"></i> PWA</button>
+    <button class="tab-btn" data-tab="social"><i class="fas fa-share-alt"></i> Social</button>
+    <button class="tab-btn" data-tab="features"><i class="fas fa-toggle-on"></i> Features</button>
+    <button class="tab-btn" data-tab="settings"><i class="fas fa-cog"></i> Settings</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: PROFILE
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content active" id="tab-profile">
+    <div class="section-card">
+      <h2><i class="fas fa-user-edit"></i> Profile Information</h2>
+      <div class="form-row">
+        <div>
+          <label>Full Name</label>
+          <input type="text" id="pName" placeholder="Muhammad Ali">
+        </div>
+        <div>
+          <label>Title / Role</label>
+          <input type="text" id="pTitle" placeholder="CEO of MAasty">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Hero About (English)</label>
+          <textarea id="pAboutEn"></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Hero About (Urdu — نستعلیق)</label>
+          <textarea id="pAboutUr" class="urdu"></textarea>
+        </div>
+      </div>
+      <div class="form-row three">
+        <div>
+          <label>WhatsApp Number</label>
+          <input type="text" id="pWhatsapp" placeholder="923001234567">
+          <span class="field-hint">Bina + ke</span>
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="pEmail" placeholder="ali@maasty.com">
+        </div>
+        <div>
+          <label>Location</label>
+          <input type="text" id="pLocation" placeholder="Karachi, Pakistan">
+        </div>
+      </div>
+      <div class="form-row full">
+        <button class="btn-sm btn-success" id="saveProfileBtn" style="width:100%; justify-content:center; padding:1.1rem;">
+          <i class="fas fa-save"></i> Save Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: LOGO
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-logo">
+    <div class="section-card">
+      <h2><i class="fas fa-image"></i> Logo Update</h2>
+      <div class="tips-box">
+        <strong>💡 Tip:</strong> Transparent PNG best hai. Black background nahi aayega — transparency preserved.
+      </div>
+      <div class="img-upload-box">
+        <img id="logoPreview" class="preview-img" src="" alt="Logo">
+        <div class="upload-info">
+          <h4>Current Logo</h4>
+          <p id="logoStatus">No logo uploaded</p>
+        </div>
+        <input type="file" id="logoInput" accept="image/*">
+        <button class="btn-sm btn-primary" onclick="document.getElementById('logoInput').click()">
+          <i class="fas fa-upload"></i> Choose
+        </button>
+      </div>
+      <button class="btn-sm btn-success" id="saveLogoBtn" style="width:100%; justify-content:center; padding:1.1rem;">
+        <i class="fas fa-save"></i> Save Logo
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: PHOTO
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-photo">
+    <div class="section-card">
+      <h2><i class="fas fa-camera"></i> Profile Photo</h2>
+      <div class="tips-box"><strong>💡 Tip:</strong> Transparent PNG best. remove.bg se background remove karein.</div>
+      <div class="img-upload-box">
+        <img id="photoPreview" class="preview-img" src="" alt="Photo">
+        <div class="upload-info">
+          <h4>Current Photo</h4>
+          <p id="photoStatus">No photo uploaded</p>
+        </div>
+        <input type="file" id="photoInput" accept="image/*">
+        <button class="btn-sm btn-primary" onclick="document.getElementById('photoInput').click()">
+          <i class="fas fa-upload"></i> Choose
+        </button>
+      </div>
+      <button class="btn-sm btn-success" id="savePhotoBtn" style="width:100%; justify-content:center; padding:1.1rem;">
+        <i class="fas fa-save"></i> Save Photo
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: THEME
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-theme">
+    <div class="section-card">
+      <h2><i class="fas fa-palette"></i> Color Themes</h2>
+      <div class="themes-grid" id="themesGrid"></div>
+      <h3><i class="fas fa-sliders-h"></i> Custom Colors</h3>
+      <div class="color-input-row">
+        <div class="color-input-wrap">
+          <label>Primary</label>
+          <div class="color-input-inner">
+            <input type="color" id="customPrimary" value="#6366f1">
+            <input type="text" id="customPrimaryHex" value="#6366f1">
+          </div>
+        </div>
+        <div class="color-input-wrap">
+          <label>Secondary</label>
+          <div class="color-input-inner">
+            <input type="color" id="customSecondary" value="#a855f7">
+            <input type="text" id="customSecondaryHex" value="#a855f7">
+          </div>
+        </div>
+        <div class="color-input-wrap">
+          <label>Accent</label>
+          <div class="color-input-inner">
+            <input type="color" id="customAccent" value="#ec4899">
+            <input type="text" id="customAccentHex" value="#ec4899">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button class="btn-sm btn-success" id="saveThemeBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-save"></i> Save Theme
+        </button>
+        <button class="btn-sm btn-outline" id="resetThemeBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-redo"></i> Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: VIDEO
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-video">
+    <div class="section-card">
+      <h2><i class="fas fa-video"></i> Video Background</h2>
+      <div class="tips-box purple">
+        <strong>💡 Pexels Auto:</strong> API key daalein, video automatically load hogi!
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Video URL (MP4)</label>
+          <input type="url" id="videoUrl" placeholder="https://example.com/video.mp4">
+        </div>
+        <div>
+          <label>Opacity (%)</label>
+          <input type="number" id="videoOpacity" min="0" max="50" value="15">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Pexels API Key</label>
+          <input type="text" id="pexelsApiKey" placeholder="Your Pexels API key">
+          <span class="field-hint">pexels.com/api se free milegi</span>
+        </div>
+        <div>
+          <label>Pexels Query</label>
+          <input type="text" id="pexelsQuery" placeholder="ocean waves, city lights">
+          <span class="field-hint">Search term</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+        <button class="btn-sm btn-success" id="saveVideoBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-save"></i> Save Video
+        </button>
+        <button class="btn-sm btn-outline" id="clearVideoBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-times"></i> Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: AUDIO
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-audio">
+    <div class="section-card">
+      <h2><i class="fas fa-volume-up"></i> Audio System</h2>
+      <div class="tips-box purple">
+        <strong>🎵 Features:</strong> Welcome voice, background music, custom files, voice selection.
+      </div>
+
+      <h3><i class="fas fa-comment-dots"></i> Welcome Voice</h3>
+      <div class="form-row">
+        <div>
+          <label>Enable Welcome Voice</label>
+          <select id="audioEnabled">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+        <div>
+          <label>Language</label>
+          <select id="audioLang">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="ur-PK">Urdu</option>
+            <option value="ar-SA">Arabic</option>
+            <option value="hi-IN">Hindi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Welcome Text</label>
+          <textarea id="audioWelcomeText" placeholder="Welcome to MAasty! I am Muhammad Ali, your web developer."></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Voice Selection</label>
+          <select id="voiceName">
+            <option value="">Default Voice</option>
+          </select>
+        </div>
+        <div>
+          <label>Voice Volume <span class="range-value" id="voiceVolumeVal">90%</span></label>
+          <input type="range" id="voiceVolume" min="0" max="100" value="90">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Speaking Rate <span class="range-value" id="voiceRateVal">0.95</span></label>
+          <input type="range" id="voiceRate" min="0.5" max="2" step="0.05" value="0.95">
+        </div>
+        <div>
+          <label>Voice Pitch <span class="range-value" id="voicePitchVal">1.0</span></label>
+          <input type="range" id="voicePitch" min="0.5" max="2" step="0.05" value="1.0">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Delay (seconds)</label>
+          <input type="number" id="audioDelay" min="0" max="30" value="2">
+        </div>
+        <div>
+          <label>Test Voice</label>
+          <button class="btn-sm btn-primary" id="testAudioBtn" style="width:100%;">
+            <i class="fas fa-play"></i> Play Test
+          </button>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-file-audio"></i> Custom Voice File</h3>
+      <div class="img-upload-box">
+        <div class="preview-img"><i class="fas fa-file-audio"></i></div>
+        <div class="upload-info">
+          <h4>Voice File</h4>
+          <p id="voiceFileStatus">No file uploaded</p>
+        </div>
+        <input type="file" id="voiceFileInput" accept="audio/*">
+        <button class="btn-sm btn-primary" onclick="document.getElementById('voiceFileInput').click()">
+          <i class="fas fa-upload"></i> Choose
+        </button>
+      </div>
+
+      <h3><i class="fas fa-music"></i> Background Music</h3>
+      <div class="form-row">
+        <div>
+          <label>Enable Background Music</label>
+          <select id="bgMusicEnabled">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </div>
+        <div>
+          <label>Volume <span class="range-value" id="bgMusicVolumeVal">30%</span></label>
+          <input type="range" id="bgMusicVolume" min="0" max="100" value="30">
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Music URL (MP3)</label>
+          <input type="url" id="bgMusicUrl" placeholder="https://example.com/music.mp3">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Track Title</label>
+          <input type="text" id="bgMusicTitle" placeholder="Background Music">
+        </div>
+        <div>
+          <label>Artist Name</label>
+          <input type="text" id="bgMusicArtist" placeholder="MAasty">
+        </div>
+      </div>
+
+      <div class="img-upload-box">
+        <div class="preview-img"><i class="fas fa-music"></i></div>
+        <div class="upload-info">
+          <h4>Or Upload Music File</h4>
+          <p id="bgMusicFileStatus">No file uploaded</p>
+        </div>
+        <input type="file" id="bgMusicFileInput" accept="audio/*">
+        <button class="btn-sm btn-primary" onclick="document.getElementById('bgMusicFileInput').click()">
+          <i class="fas fa-upload"></i> Choose
+        </button>
+      </div>
+
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1.5rem;">
+        <button class="btn-sm btn-success" id="saveAudioBtn" style="flex:1; justify-content:center; padding:1.1rem;">
+          <i class="fas fa-save"></i> Save Audio
+        </button>
+        <button class="btn-sm btn-outline" id="clearAudioBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-times"></i> Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: VOICE ASSISTANT
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-voiceAssistant">
+    <div class="section-card">
+      <h2><i class="fas fa-robot"></i> Voice Assistant Setup</h2>
+      <div class="tips-box purple">
+        <strong>🎤 Features:</strong> Male/Female voice, wake word, voice commands, multi-language.
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Assistant Type</label>
+          <select id="vaType">
+            <option value="male">Male 🔵</option>
+            <option value="female">Female 🟣</option>
+          </select>
+        </div>
+        <div>
+          <label>Assistant Name</label>
+          <input type="text" id="vaName" placeholder="Ali" value="Ali">
+          <span class="field-hint">e.g., Ali, Ayesha, Sara</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Language</label>
+          <select id="vaLang">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="ur-PK">Urdu</option>
+            <option value="ar-SA">Arabic</option>
+            <option value="hi-IN">Hindi</option>
+          </select>
+        </div>
+        <div>
+          <label>Wake Word</label>
+          <input type="text" id="vaWakeWord" placeholder="Hey Ali" value="Hey Ali">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Auto Greeting</label>
+          <select id="vaAutoGreeting">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+        <div>
+          <label>Show Avatar</label>
+          <select id="vaShowAvatar">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Greeting Message</label>
+          <textarea id="vaGreeting" placeholder="Welcome to MAasty! I'm Ali, your assistant."></textarea>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-terminal"></i> Voice Commands</h3>
+      <div class="tips-box blue">
+        <strong>💡 Available Commands:</strong><br>
+        "Home", "About", "Projects", "Services", "Contact", "Blog",<br>
+        "Dark mode", "Urdu", "English", "WhatsApp", "Mute"
+      </div>
+
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button class="btn-sm btn-success" id="saveVABtn" style="flex:1; justify-content:center; padding:1.1rem;">
+          <i class="fas fa-save"></i> Save Voice Assistant
+        </button>
+        <button class="btn-sm btn-primary" id="testVABtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-microphone"></i> Test Voice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: CHAT
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-chat">
+    <div class="section-card">
+      <h2><i class="fas fa-comments"></i> Live Chat Settings</h2>
+      
+      <h3><i class="fas fa-user-circle"></i> Chat Header</h3>
+      <div class="form-row">
+        <div>
+          <label>Chat Display Name</label>
+          <input type="text" id="chatNameField" placeholder="Muhammad Ali">
+        </div>
+        <div>
+          <label>Status Text</label>
+          <input type="text" id="chatStatusField" placeholder="Online now">
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Welcome Message</label>
+          <textarea id="chatWelcome"></textarea>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-robot"></i> Bot Replies</h3>
+      <div class="form-row full">
+        <div>
+          <label>💰 Pricing Reply</label>
+          <textarea id="chatPricing" placeholder="Pricing info..."></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>🛠️ Services Reply</label>
+          <textarea id="chatServices" placeholder="Services info..."></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>📞 Contact Reply</label>
+          <textarea id="chatContact" placeholder="Contact info..."></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>🚀 Project Reply</label>
+          <textarea id="chatProject" placeholder="Project info..."></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>💬 Default Reply</label>
+          <textarea id="chatDefault" placeholder="Default reply..."></textarea>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-cog"></i> Chat Features</h3>
+      <div class="form-row three">
+        <div>
+          <label>Position</label>
+          <select id="chatPosition">
+            <option value="right">Bottom Right</option>
+            <option value="left">Bottom Left</option>
+          </select>
+        </div>
+        <div>
+          <label>Working Hours Start</label>
+          <input type="time" id="chatWorkStart" value="09:00">
+        </div>
+        <div>
+          <label>Working Hours End</label>
+          <input type="time" id="chatWorkEnd" value="21:00">
+        </div>
+      </div>
+
+      <button class="btn-sm btn-success" id="saveChatBtn" style="width:100%; justify-content:center; padding:1.1rem;">
+        <i class="fas fa-save"></i> Save Chat Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: WHATSAPP
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-whatsapp">
+    <div class="section-card">
+      <h2><i class="fab fa-whatsapp"></i> WhatsApp Settings</h2>
+      <div class="form-row">
+        <div>
+          <label>WhatsApp Number</label>
+          <input type="text" id="waNumber" placeholder="923001234567">
+          <span class="field-hint">Country code ke saath, bina + ke</span>
+        </div>
+        <div>
+          <label>Tooltip Text</label>
+          <input type="text" id="waTooltip" placeholder="Chat on WhatsApp">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Pre-filled Message</label>
+          <textarea id="waMessage" placeholder="Assalam o Alaikum!"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Enabled</label>
+          <select id="waEnabled">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button class="btn-sm btn-success" id="saveWaBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-save"></i> Save
+        </button>
+        <button class="btn-sm btn-primary" id="testWaBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-external-link-alt"></i> Test
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: EMAIL
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-email">
+    <div class="section-card">
+      <h2><i class="fas fa-envelope"></i> EmailJS Settings</h2>
+      <div class="tips-box">
+        <strong>💡 Setup:</strong> emailjs.com → Account → Add Service → Add Template → Copy IDs.
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Service ID</label>
+          <input type="text" id="emailServiceId" placeholder="service_xxxxx">
+        </div>
+        <div>
+          <label>Template ID</label>
+          <input type="text" id="emailTemplateId" placeholder="template_xxxxx">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Public Key</label>
+          <input type="text" id="emailPublicKey" placeholder="Your public key">
+        </div>
+      </div>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button class="btn-sm btn-success" id="saveEmailBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-save"></i> Save
+        </button>
+        <button class="btn-sm btn-primary" id="testEmailBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-vial"></i> Test
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: ANALYTICS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-analytics">
+    <div class="section-card">
+      <h2><i class="fas fa-chart-line"></i> Google Analytics</h2>
+      <div class="tips-box">
+        <strong>💡 Setup:</strong> analytics.google.com → GA4 → Measurement ID (G-XXXXXXXXXX).
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>GA4 Measurement ID</label>
+          <input type="text" id="analyticsId" placeholder="G-XXXXXXXXXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Status</label>
+          <div id="analyticsStatus" style="padding:0.9rem 1.1rem; background: var(--input-bg); border:2px solid var(--input-border); border-radius:12px; color: var(--text-muted);">Not configured</div>
+        </div>
+      </div>
+      <button class="btn-sm btn-success" id="saveAnalyticsBtn" style="width:100%; justify-content:center; padding:1rem;">
+        <i class="fas fa-save"></i> Save Analytics
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: VISITORS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-visitors">
+    <div class="section-card">
+      <h2><i class="fas fa-users"></i> Visitor Analytics</h2>
+      
+      <div class="stats-row">
+        <div class="stat-widget">
+          <i class="fas fa-eye"></i>
+          <div class="value" id="vTotal">0</div>
+          <div class="label">Total Visits</div>
+        </div>
+        <div class="stat-widget">
+          <i class="fas fa-calendar-day"></i>
+          <div class="value" id="vToday">0</div>
+          <div class="label">Today</div>
+        </div>
+        <div class="stat-widget">
+          <i class="fas fa-user-check"></i>
+          <div class="value" id="vUnique">0</div>
+          <div class="label">Unique</div>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-chart-area"></i> Visit Trend (Last 30 Days)</h3>
+      <div class="chart-container">
+        <canvas id="visitorChart"></canvas>
+      </div>
+
+      <h3><i class="fas fa-mobile-alt"></i> Devices</h3>
+      <div class="chart-container" style="height: 250px;">
+        <canvas id="deviceChart"></canvas>
+      </div>
+
+      <h3><i class="fas fa-globe"></i> Browsers</h3>
+      <div id="browserStats"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: SALES
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-sales">
+    <div class="section-card">
+      <h2><i class="fas fa-dollar-sign"></i> Sales Tracking</h2>
+
+      <div class="stats-row">
+        <div class="stat-widget">
+          <i class="fas fa-coins"></i>
+          <div class="value" id="sRevenue">0</div>
+          <div class="label">Total Revenue</div>
+        </div>
+        <div class="stat-widget">
+          <i class="fas fa-calendar-alt"></i>
+          <div class="value" id="sMonth">0</div>
+          <div class="label">This Month</div>
+        </div>
+        <div class="stat-widget">
+          <i class="fas fa-clock"></i>
+          <div class="value" id="sPending">0</div>
+          <div class="label">Pending</div>
+        </div>
+        <div class="stat-widget">
+          <i class="fas fa-check-circle"></i>
+          <div class="value" id="sPaid">0</div>
+          <div class="label">Paid</div>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-plus"></i> Add New Sale</h3>
+      <div class="form-row three">
+        <div>
+          <label>Customer Name *</label>
+          <input type="text" id="saleCustomer" placeholder="Customer name">
+        </div>
+        <div>
+          <label>Product/Service *</label>
+          <input type="text" id="saleProduct" placeholder="Web Development">
+        </div>
+        <div>
+          <label>Amount (PKR) *</label>
+          <input type="number" id="saleAmount" placeholder="50000">
+        </div>
+      </div>
+      <div class="form-row three">
+        <div>
+          <label>Payment Method</label>
+          <select id="saleMethod">
+            <option value="cash">Cash</option>
+            <option value="stripe">Stripe</option>
+            <option value="paypal">PayPal</option>
+            <option value="bank">Bank Transfer</option>
+          </select>
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="saleStatus">
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="saleDate">
+        </div>
+      </div>
+      <button class="btn-sm btn-success" id="addSaleBtn" style="width:100%; justify-content:center; padding:1rem; margin-bottom:1.5rem;">
+        <i class="fas fa-plus"></i> Add Sale
+      </button>
+
+      <h3><i class="fas fa-chart-line"></i> Revenue Chart</h3>
+      <div class="chart-container">
+        <canvas id="salesChart"></canvas>
+      </div>
+
+      <h3><i class="fas fa-list"></i> Sales History</h3>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <button class="btn-sm btn-outline" id="exportSalesBtn">
+          <i class="fas fa-download"></i> Export CSV
+        </button>
+      </div>
+      <div id="salesList"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: PROJECTS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-projects">
+    <div class="section-card">
+      <h2><i class="fas fa-plus-circle"></i> Projects Manager</h2>
+      
+      <div class="upload-area" id="uploadArea">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <h3>Upload Project Image</h3>
+        <p>Click karein ya image drag karein (PNG, JPG, WebP)</p>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+
+      <div id="projectForm" style="display:none;">
+        <div style="text-align:center; margin-bottom:1rem;">
+          <img id="imagePreview" src="" alt="Preview" style="max-width:200px; max-height:200px; border-radius:16px; padding:8px; background: rgba(0,0,0,0.3);">
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Project Title *</label>
+            <input type="text" id="projectTitle" placeholder="e.g., E-Commerce Platform">
+          </div>
+          <div>
+            <label>Category</label>
+            <input type="text" id="projectCategory" placeholder="web, design, analytics">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Tags (comma separated)</label>
+            <input type="text" id="projectTags" placeholder="Python, Flask, API">
+          </div>
+          <div>
+            <label>Project URL (optional)</label>
+            <input type="url" id="projectUrl" placeholder="https://project-link.com">
+          </div>
+        </div>
+        <div class="form-row full">
+          <label>Description *</label>
+          <textarea id="projectDesc" placeholder="Project details..."></textarea>
+        </div>
+        <div style="display:flex; gap:0.8rem;">
+          <button class="btn-sm btn-success" id="saveProjectBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-save"></i> Save
+          </button>
+          <button class="btn-sm btn-outline" id="cancelProjectBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+
+      <div class="projects-list">
+        <h3><i class="fas fa-images"></i> All Projects (<span id="projectsCount">0</span>)</h3>
+        <div id="projectsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: IMAGE CROPPER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-cropper">
+    <div class="section-card">
+      <h2><i class="fas fa-crop"></i> Image Cropper</h2>
+      <div class="tips-box purple">
+        <strong>🎨 Features:</strong> Crop, Zoom, Rotate, Flip, Aspect ratios, Filters, Compress & Download.
+      </div>
+
+      <div class="upload-area" id="cropperUploadArea">
+        <i class="fas fa-crop-alt"></i>
+        <h3>Upload Image to Crop</h3>
+        <p>Click karein ya image drag karein</p>
+        <input type="file" id="cropperFileInput" accept="image/*">
+      </div>
+
+      <div style="display:none;" id="cropperWorkspace">
+        <div class="cropper-image-container">
+          <img id="cropperImage" src="" alt="To Crop">
+        </div>
+
+        <div class="cropper-controls">
+          <button id="cropFreeBtn">Free</button>
+          <button id="crop1x1Btn">1:1 Square</button>
+          <button id="crop16x9Btn">16:9 Landscape</button>
+          <button id="crop4x3Btn">4:3 Photo</button>
+          <button id="crop9x16Btn">9:16 Story</button>
+        </div>
+
+        <div class="cropper-controls">
+          <button id="cropZoomIn"><i class="fas fa-search-plus"></i> Zoom In</button>
+          <button id="cropZoomOut"><i class="fas fa-search-minus"></i> Zoom Out</button>
+          <button id="cropRotateLeft"><i class="fas fa-undo"></i> Rotate Left</button>
+          <button id="cropRotateRight"><i class="fas fa-redo"></i> Rotate Right</button>
+          <button id="cropFlipH"><i class="fas fa-arrows-alt-h"></i> Flip H</button>
+          <button id="cropFlipV"><i class="fas fa-arrows-alt-v"></i> Flip V</button>
+          <button id="cropReset"><i class="fas fa-sync"></i> Reset</button>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Filter</label>
+            <select id="cropFilter">
+              <option value="none">None</option>
+              <option value="grayscale(100%)">Grayscale</option>
+              <option value="sepia(100%)">Sepia</option>
+              <option value="blur(2px)">Blur</option>
+              <option value="brightness(1.2)">Brighten</option>
+              <option value="contrast(1.3)">Contrast</option>
+              <option value="saturate(1.5)">Saturate</option>
+              <option value="invert(1)">Invert</option>
+            </select>
+          </div>
+          <div>
+            <label>Quality <span class="range-value" id="cropQualityVal">90%</span></label>
+            <input type="range" id="cropQuality" min="10" max="100" value="90">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+          <button class="btn-sm btn-success" id="cropSaveBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-save"></i> Save Cropped
+          </button>
+          <button class="btn-sm btn-primary" id="cropDownloadBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-download"></i> Download
+          </button>
+          <button class="btn-sm btn-outline" id="cropCancelBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: BLOG
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-blog">
+    <div class="section-card">
+      <h2><i class="fas fa-newspaper"></i> Blog Editor</h2>
+      
+      <div class="form-row">
+        <div>
+          <label>Post Title *</label>
+          <input type="text" id="blogTitle" placeholder="Post title...">
+        </div>
+        <div>
+          <label>Category</label>
+          <input type="text" id="blogCategory" placeholder="Tutorial, News, Tips">
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Cover Image URL (optional)</label>
+          <input type="url" id="blogImageUrl" placeholder="https://example.com/image.jpg">
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Excerpt (short description)</label>
+          <textarea id="blogExcerpt" placeholder="Short description..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Content *</label>
+          <div id="blogEditor"></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Status</label>
+          <select id="blogStatus">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+        <div>
+          <label>Tags</label>
+          <input type="text" id="blogTags" placeholder="web, dev, javascript">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+        <button class="btn-sm btn-success" id="saveBlogBtn" style="flex:1; justify-content:center; padding:1rem;">
+          <i class="fas fa-save"></i> Save Post
+        </button>
+        <button class="btn-sm btn-outline" id="clearBlogBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-times"></i> Clear
+        </button>
+      </div>
+
+      <div class="projects-list">
+        <h3><i class="fas fa-list"></i> All Blog Posts (<span id="blogCount">0</span>)</h3>
+        <div id="blogList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: VIDEO RECORDER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-videoRecorder">
+    <div class="section-card">
+      <h2><i class="fas fa-record-vinyl"></i> Video Message Recorder</h2>
+      <div class="tips-box purple">
+        <strong>🎬 Features:</strong> Webcam recording, Audio recording, Screen recording, Preview & Save.
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Recording Type</label>
+          <select id="recorderType">
+            <option value="video">Video + Audio (Webcam)</option>
+            <option value="audio">Audio Only (Mic)</option>
+            <option value="screen">Screen Recording</option>
+          </select>
+        </div>
+        <div>
+          <label>Video Title</label>
+          <input type="text" id="recorderTitle" placeholder="Welcome Message">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:center; margin-bottom:1rem;">
+        <button class="btn-sm btn-primary" id="startCameraBtn" style="padding:0.8rem 1.5rem;">
+          <i class="fas fa-camera"></i> Start Camera
+        </button>
+      </div>
+
+      <div class="recording-timer" id="recordingTimer" style="display:none;">00:00:00</div>
+
+      <video id="recorderPreview" class="video-preview" autoplay muted playsinline style="display:none;"></video>
+
+      <div class="recorder-controls">
+        <button class="record-btn" id="recordBtn" style="display:none;">
+          <i class="fas fa-circle"></i>
+        </button>
+      </div>
+
+      <div id="recordedPreviewContainer" style="display:none; margin-top:1rem;">
+        <h3><i class="fas fa-check-circle"></i> Recorded Video Preview</h3>
+        <video id="recordedPreview" class="video-preview" controls></video>
+        <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+          <button class="btn-sm btn-success" id="saveRecordingBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-save"></i> Save to Portfolio
+          </button>
+          <button class="btn-sm btn-primary" id="downloadRecordingBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-download"></i> Download
+          </button>
+          <button class="btn-sm btn-outline" id="discardRecordingBtn" style="flex:1; justify-content:center;">
+            <i class="fas fa-times"></i> Discard
+          </button>
+        </div>
+      </div>
+
+      <div class="projects-list">
+        <h3><i class="fas fa-video"></i> Saved Video Messages (<span id="videosCount">0</span>)</h3>
+        <div id="videoMessagesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: CHAT HISTORY
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-chatHistory">
+    <div class="section-card">
+      <h2><i class="fas fa-history"></i> Chat History</h2>
+      <div class="tips-box blue">
+        <strong>💬 Recent:</strong> Last 50 chat messages users ne bheje.
+      </div>
+      <div id="chatHistoryList"></div>
+      <button class="btn-sm btn-danger" id="clearChatHistoryBtn" style="width:100%; justify-content:center; padding:1rem; margin-top:1rem;">
+        <i class="fas fa-trash"></i> Clear History
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: NEWSLETTER
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-newsletter">
+    <div class="section-card">
+      <h2><i class="fas fa-envelope-open-text"></i> Newsletter Subscribers</h2>
+      <div id="newsletterList"></div>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+        <button class="btn-sm btn-primary" id="exportNewsletterBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-download"></i> Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: APPOINTMENTS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-appointments">
+    <div class="section-card">
+      <h2><i class="fas fa-calendar-check"></i> Appointment Bookings</h2>
+      <div id="appointmentsList"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: REVIEWS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-reviews">
+    <div class="section-card">
+      <h2><i class="fas fa-star"></i> Client Reviews</h2>
+      <div class="form-row three">
+        <div>
+          <label>Client Name *</label>
+          <input type="text" id="reviewName" placeholder="Client name">
+        </div>
+        <div>
+          <label>Role/Company</label>
+          <input type="text" id="reviewRole" placeholder="CEO, ABC Corp">
+        </div>
+        <div>
+          <label>Rating</label>
+          <select id="reviewRating">
+            <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+            <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+            <option value="3">⭐⭐⭐ 3 Stars</option>
+            <option value="2">⭐⭐ 2 Stars</option>
+            <option value="1">⭐ 1 Star</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Review Text *</label>
+          <textarea id="reviewText" placeholder="What did the client say?"></textarea>
+        </div>
+      </div>
+      <button class="btn-sm btn-success" id="addReviewBtn" style="width:100%; justify-content:center; padding:1rem; margin-bottom:1.5rem;">
+        <i class="fas fa-plus"></i> Add Review
+      </button>
+      <div class="projects-list">
+        <h3><i class="fas fa-list"></i> All Reviews (<span id="reviewsCount">0</span>)</h3>
+        <div id="reviewsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: PAYMENT
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-payment">
+    <div class="section-card">
+      <h2><i class="fas fa-credit-card"></i> Payment Integration</h2>
+      <div class="tips-box orange">
+        <strong>💡 Tip:</strong> Stripe ya PayPal ka payment link paste karein.
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Provider</label>
+          <select id="payProvider">
+            <option value="stripe">Stripe</option>
+            <option value="paypal">PayPal</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div>
+          <label>Button Text</label>
+          <input type="text" id="payButtonText" placeholder="Pay Now" value="Pay Now">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Payment Link</label>
+          <input type="url" id="payLink" placeholder="https://buy.stripe.com/xxxxx">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Enable Payment Button</label>
+          <select id="payEnabled">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-sm btn-success" id="savePayBtn" style="width:100%; justify-content:center; padding:1rem;">
+        <i class="fas fa-save"></i> Save Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: PWA
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-pwa">
+    <div class="section-card">
+      <h2><i class="fas fa-mobile-alt"></i> PWA Settings</h2>
+      <div class="form-row">
+        <div>
+          <label>App Name</label>
+          <input type="text" id="pwaName" placeholder="Muhammad Ali - CEO MAasty">
+        </div>
+        <div>
+          <label>Short Name</label>
+          <input type="text" id="pwaShortName" placeholder="MAasty">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Description</label>
+          <textarea id="pwaDescription"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Theme Color</label>
+          <div class="color-input-inner" style="padding:0.5rem;">
+            <input type="color" id="pwaThemeColor" value="#6366f1">
+            <input type="text" id="pwaThemeColorHex" value="#6366f1">
+          </div>
+        </div>
+        <div>
+          <label>Background Color</label>
+          <div class="color-input-inner" style="padding:0.5rem;">
+            <input type="color" id="pwaBgColor" value="#0f172a">
+            <input type="text" id="pwaBgColorHex" value="#0f172a">
+          </div>
+        </div>
+      </div>
+      <button class="btn-sm btn-success" id="savePwaBtn" style="width:100%; justify-content:center; padding:1rem;">
+        <i class="fas fa-save"></i> Save PWA
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: SOCIAL
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-social">
+    <div class="section-card">
+      <h2><i class="fas fa-share-alt"></i> Social Links</h2>
+      <div class="form-row">
+        <div>
+          <label><i class="fab fa-github"></i> GitHub</label>
+          <input type="url" id="socialGithub" placeholder="https://github.com/username">
+        </div>
+        <div>
+          <label><i class="fab fa-linkedin"></i> LinkedIn</label>
+          <input type="url" id="socialLinkedin" placeholder="https://linkedin.com/in/username">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label><i class="fab fa-twitter"></i> Twitter</label>
+          <input type="url" id="socialTwitter" placeholder="https://twitter.com/username">
+        </div>
+        <div>
+          <label><i class="fab fa-instagram"></i> Instagram</label>
+          <input type="url" id="socialInstagram" placeholder="https://instagram.com/username">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label><i class="fab fa-facebook"></i> Facebook</label>
+          <input type="url" id="socialFacebook" placeholder="https://facebook.com/username">
+        </div>
+        <div>
+          <label><i class="fab fa-youtube"></i> YouTube</label>
+          <input type="url" id="socialYoutube" placeholder="https://youtube.com/@username">
+        </div>
+      </div>
+      <button class="btn-sm btn-success" id="saveSocialBtn" style="width:100%; justify-content:center; padding:1rem;">
+        <i class="fas fa-save"></i> Save Social Links
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: FEATURES (Enable/Disable 60+)
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-features">
+    <div class="section-card">
+      <h2><i class="fas fa-toggle-on"></i> Feature Management</h2>
+      <div class="tips-box purple">
+        <strong>🎛️ Toggle Features:</strong> Kisi bhi feature ko enable/disable karein. Turant apply ho jaayega.
+      </div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+        <button class="btn-sm btn-success" id="enableAllFeatures">
+          <i class="fas fa-check-double"></i> Enable All
+        </button>
+        <button class="btn-sm btn-danger" id="disableAllFeatures">
+          <i class="fas fa-ban"></i> Disable All
+        </button>
+        <button class="btn-sm btn-primary" id="resetFeatures">
+          <i class="fas fa-redo"></i> Reset Default
+        </button>
+      </div>
+      <div class="toggle-grid" id="featuresGrid">
+        <!-- Feature toggles will be added dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TAB: SETTINGS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-settings">
+    <div class="section-card">
+      <h2><i class="fas fa-cog"></i> Export & Backup</h2>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button class="btn-sm btn-primary" id="exportDataBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-download"></i> Export JSON
+        </button>
+        <button class="btn-sm btn-primary" id="exportCodeBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-code"></i> Export HTML
+        </button>
+        <button class="btn-sm btn-success" id="importBtn" style="flex:1; justify-content:center;">
+          <i class="fas fa-upload"></i> Import
+        </button>
+        <input type="file" id="importInput" accept=".json" style="display:none;">
+      </div>
+      
+      <h3><i class="fas fa-database"></i> Storage Usage</h3>
+      <div id="storageUsage"></div>
+      <button class="btn-sm btn-warning" id="clearCacheBtn" style="width:100%; justify-content:center; margin-top:1rem;">
+        <i class="fas fa-broom"></i> Clear Cache Only
+      </button>
+    </div>
+
+    <div class="section-card" style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.3);">
+      <h2 style="color:#fca5a5;"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Ye action undo nahi ho sakta.</p>
+      <button class="btn-sm btn-danger" id="resetAllBtn" style="width:100%; justify-content:center; padding:1rem;">
+        <i class="fas fa-trash"></i> Reset ALL Data
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOAST
+═══════════════════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">Success</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL (Export Code)
+═══════════════════════════════════════════════════════════ -->
+<div class="modal" id="exportModal">
+  <div class="modal-content">
+    <h2><i class="fas fa-code"></i> HTML Code</h2>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+      Ye code copy karein aur index.html mein paste karein.
+    </p>
+    <div class="code-block" id="exportCode"></div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-success" id="copyCodeBtn">
+        <i class="fas fa-copy"></i> Copy
+      </button>
+      <button class="btn-sm btn-outline" id="closeExportBtn">
+        <i class="fas fa-times"></i> Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CROPPER MODAL
+═══════════════════════════════════════════════════════════ -->
+<div class="cropper-modal" id="cropperModal">
+  <div class="cropper-content">
+    <h2><i class="fas fa-crop"></i> Crop Image</h2>
+    <div class="cropper-image-container">
+      <img id="cropperModalImage" src="" alt="To Crop">
+    </div>
+    <div class="cropper-controls" style="margin-top:1rem;">
+      <button class="btn-sm btn-success" id="cropModalSave">
+        <i class="fas fa-save"></i> Save
+      </button>
+      <button class="btn-sm btn-outline" id="cropModalCancel">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- External Libraries -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   MAasty ULTRA+ ADMIN — MASTER JAVASCRIPT ENGINE
+═══════════════════════════════════════════════════════════ */
+
+// ═══════════════ CONSTANTS ═══════════════
+const ADMIN_PASSWORD = 'Ali9900@';
+
+const KEYS = {
+  PROFILE: 'maastyProfile',
+  SETTINGS: 'maastySettings',
+  PROJECTS: 'maastyProjects',
+  BLOG: 'maastyBlog',
+  SALES: 'maastySales',
+  VISITORS: 'maastyVisitors',
+  CHAT: 'maastyChatHistory',
+  VIDEOS: 'maastyVideoMessages',
+  NEWSLETTER: 'maastyNewsletter',
+  REVIEWS: 'maastyReviews',
+  APPOINTMENTS: 'maastyAppointments',
+  MESSAGES: 'maastyMessages',
+  FEATURES: 'maastyFeatures'
+};
+
+// ═══════════════ FEATURE LIST (60+) ═══════════════
+const FEATURE_LIST = [
+  { id: 'scrollProgress', name: 'Scroll Progress Bar', icon: 'fa-scroll' },
+  { id: 'particles', name: 'Particle Background', icon: 'fa-magic' },
+  { id: 'mouseTrail', name: 'Mouse Trail', icon: 'fa-mouse-pointer' },
+  { id: 'videoBg', name: 'Video Background', icon: 'fa-video' },
+  { id: 'audioWelcome', name: 'Audio Welcome', icon: 'fa-volume-up' },
+  { id: 'bgMusic', name: 'Background Music', icon: 'fa-music' },
+  { id: 'voiceAssistant', name: 'Voice Assistant', icon: 'fa-robot' },
+  { id: 'liveChat', name: 'Live Chat', icon: 'fa-comments' },
+  { id: 'whatsapp', name: 'WhatsApp Button', icon: 'fa-whatsapp' },
+  { id: 'payment', name: 'Payment Button', icon: 'fa-credit-card' },
+  { id: 'pwa', name: 'PWA Install', icon: 'fa-mobile-alt' },
+  { id: 'visitorCounter', name: 'Visitor Counter', icon: 'fa-users' },
+  { id: 'blog', name: 'Blog Section', icon: 'fa-newspaper' },
+  { id: 'videoMessages', name: 'Video Messages', icon: 'fa-video' },
+  { id: 'social', name: 'Social Links', icon: 'fa-share-alt' },
+  { id: 'contactForm', name: 'Contact Form', icon: 'fa-envelope' },
+  { id: 'backToTop', name: 'Back to Top', icon: 'fa-arrow-up' },
+  { id: 'typewriter', name: 'Typewriter Effect', icon: 'fa-keyboard' },
+  { id: 'parallax', name: 'Parallax Effect', icon: 'fa-layer-group' },
+  { id: 'autoDarkMode', name: 'Auto Dark Mode', icon: 'fa-moon' },
+  { id: 'pushNotifications', name: 'Push Notifications', icon: 'fa-bell' },
+  { id: 'weatherWidget', name: 'Weather Widget', icon: 'fa-cloud-sun' },
+  { id: 'liveClock', name: 'Live Clock', icon: 'fa-clock' },
+  { id: 'countdown', name: 'Countdown Timer', icon: 'fa-hourglass-half' },
+  { id: 'newsletter', name: 'Newsletter Signup', icon: 'fa-envelope-open-text' },
+  { id: 'appointmentBooking', name: 'Appointment Booking', icon: 'fa-calendar-check' },
+  { id: 'supportTickets', name: 'Support Tickets', icon: 'fa-ticket-alt' },
+  { id: 'qrCode', name: 'QR Code Generator', icon: 'fa-qrcode' },
+  { id: 'faq', name: 'FAQ Section', icon: 'fa-question-circle' },
+  { id: 'reviews', name: 'Reviews Section', icon: 'fa-star' },
+  { id: 'productCatalog', name: 'Product Catalog', icon: 'fa-shopping-bag' },
+  { id: 'searchBar', name: 'Search Bar', icon: 'fa-search' },
+  { id: 'confetti', name: 'Confetti Effects', icon: 'fa-birthday-cake' },
+  { id: 'darkMode', name: 'Dark Mode Toggle', icon: 'fa-adjust' },
+  { id: 'languageToggle', name: 'Language Toggle', icon: 'fa-language' },
+  { id: 'soundEffects', name: 'Sound Effects', icon: 'fa-volume-down' },
+  { id: 'chatEmoji', name: 'Chat Emoji Picker', icon: 'fa-smile' },
+  { id: 'chatFileUpload', name: 'Chat File Upload', icon: 'fa-paperclip' },
+  { id: 'chatVoiceMsg', name: 'Chat Voice Messages', icon: 'fa-microphone' },
+  { id: 'chatRating', name: 'Chat Rating', icon: 'fa-star-half-alt' },
+  { id: 'chatHistory', name: 'Chat History', icon: 'fa-history' },
+  { id: 'chatWorkingHours', name: 'Chat Working Hours', icon: 'fa-business-time' },
+  { id: 'emailjs', name: 'EmailJS Integration', icon: 'fa-at' },
+  { id: 'analytics', name: 'Google Analytics', icon: 'fa-chart-line' },
+  { id: 'visitorChart', name: 'Visitor Chart', icon: 'fa-chart-area' },
+  { id: 'salesTracking', name: 'Sales Tracking', icon: 'fa-dollar-sign' },
+  { id: 'imageCropper', name: 'Image Cropper', icon: 'fa-crop' },
+  { id: 'videoRecorder', name: 'Video Recorder', icon: 'fa-record-vinyl' },
+  { id: 'blogEditor', name: 'Blog Editor', icon: 'fa-edit' },
+  { id: 'realtimeChat', name: 'Realtime Chat', icon: 'fa-bolt' },
+  { id: 'voiceMessages', name: 'Voice Messages', icon: 'fa-microphone-alt' }
+];
+
+// ═══════════════ PRESET THEMES ═══════════════
+const PRESET_THEMES = [
+  { name: 'Purple', primary: '#6366f1', secondary: '#a855f7', accent: '#ec4899' },
+  { name: 'Ocean', primary: '#0ea5e9', secondary: '#06b6d4', accent: '#14b8a6' },
+  { name: 'Sunset', primary: '#f97316', secondary: '#ef4444', accent: '#ec4899' },
+  { name: 'Forest', primary: '#10b981', secondary: '#059669', accent: '#84cc16' },
+  { name: 'Royal', primary: '#8b5cf6', secondary: '#d946ef', accent: '#f43f5e' },
+  { name: 'Midnight', primary: '#3b82f6', secondary: '#6366f1', accent: '#8b5cf6' },
+  { name: 'Rose', primary: '#f43f5e', secondary: '#ec4899', accent: '#d946ef' },
+  { name: 'Amber', primary: '#f59e0b', secondary: '#f97316', accent: '#ef4444' }
+];
+
+// ═══════════════ STATE ═══════════════
+let profile = {};
+let settings = {};
+let projects = [];
+let blogPosts = [];
+let sales = [];
+let visitors = {};
+let chatHistory = [];
+let videoMessages = [];
+let newsletter = [];
+let reviews = [];
+let appointments = [];
+let messages = [];
+let features = {};
+
+let currentImageBase64 = '';
+let editingProjectId = null;
+let editingBlogId = null;
+let voiceFileBase64 = '';
+let bgMusicFileBase64 = '';
+let quillEditor = null;
+let cropperInstance = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordingInterval = null;
+let recordingSeconds = 0;
+let visitorChart = null;
+let deviceChart = null;
+let salesChart = null;
+
+// ═══════════════ DOM ELEMENTS ═══════════════
+const loginScreen = document.getElementById('loginScreen');
+const dashboard = document.getElementById('dashboard');
+const passwordInput = document.getElementById('passwordInput');
+const loginBtn = document.getElementById('loginBtn');
+const errorMsg = document.getElementById('errorMsg');
+
+// ═══════════════════════════════════════════════════════════
+// LOGIN SYSTEM
+// ═══════════════════════════════════════════════════════════
+function attemptLogin() {
+  if (passwordInput.value === ADMIN_PASSWORD) {
+    loginScreen.style.display = 'none';
+    dashboard.classList.add('active');
+    loadAllData();
+    passwordInput.value = '';
+    errorMsg.classList.remove('show');
+    showToast('✅ Welcome back, Muhammad Ali!');
+  } else {
+    errorMsg.textContent = '❌ Galat password! Dobara try karein.';
+    errorMsg.classList.add('show');
+    passwordInput.value = '';
+    passwordInput.focus();
+    setTimeout(() => errorMsg.classList.remove('show'), 3000);
+  }
+}
+
+loginBtn.addEventListener('click', attemptLogin);
+passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') attemptLogin(); });
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  if (confirm('Logout karna chahte hain?')) {
+    dashboard.classList.remove('active');
+    loginScreen.style.display = 'block';
+    passwordInput.value = '';
+    passwordInput.focus();
+  }
+});
+
+document.getElementById('viewSiteBtn').addEventListener('click', () => window.open('index.html', '_blank'));
+
+// ═══════════════════════════════════════════════════════════
+// TABS SYSTEM
+// ═══════════════════════════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    
+    // Special init per tab
+    const tabName = btn.dataset.tab;
+    if (tabName === 'blog' && !quillEditor) initQuillEditor();
+    if (tabName === 'visitors') renderVisitorCharts();
+    if (tabName === 'sales') renderSalesChart();
+  });
+});
+
+function switchTab(tabName) {
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+  if (btn) btn.click();
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD ALL DATA
+// ═══════════════════════════════════════════════════════════
+function loadAllData() {
+  profile = JSON.parse(localStorage.getItem(KEYS.PROFILE) || '{}');
+  settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || '{}');
+  projects = JSON.parse(localStorage.getItem(KEYS.PROJECTS) || '[]');
+  blogPosts = JSON.parse(localStorage.getItem(KEYS.BLOG) || '[]');
+  sales = JSON.parse(localStorage.getItem(KEYS.SALES) || '[]');
+  visitors = JSON.parse(localStorage.getItem(KEYS.VISITORS) || '{}');
+  chatHistory = JSON.parse(localStorage.getItem(KEYS.CHAT) || '[]');
+  videoMessages = JSON.parse(localStorage.getItem(KEYS.VIDEOS) || '[]');
+  newsletter = JSON.parse(localStorage.getItem(KEYS.NEWSLETTER) || '[]');
+  reviews = JSON.parse(localStorage.getItem(KEYS.REVIEWS) || '[]');
+  appointments = JSON.parse(localStorage.getItem(KEYS.APPOINTMENTS) || '[]');
+  messages = JSON.parse(localStorage.getItem(KEYS.MESSAGES) || '[]');
+  features = JSON.parse(localStorage.getItem(KEYS.FEATURES) || '{}');
+
+  // Load profile
+  loadProfile();
+  // Load theme
+  loadTheme();
+  // Load video
+  loadVideo();
+  // Load audio
+  loadAudio();
+  // Load voice assistant
+  loadVoiceAssistant();
+  // Load chat
+  loadChat();
+  // Load WhatsApp
+  loadWhatsApp();
+  // Load Email
+  loadEmail();
+  // Load Analytics
+  loadAnalytics();
+  // Load payment
+  loadPayment();
+  // Load PWA
+  loadPWA();
+  // Load social
+  loadSocial();
+
+  // Load data lists
+  loadProjectsList();
+  loadBlogList();
+  loadSalesList();
+  loadReviewsList();
+  loadNewsletterList();
+  loadAppointmentsList();
+  loadChatHistoryList();
+  loadVideoMessagesList();
+
+  // Load features
+  loadFeatures();
+
+  // Update stats
+  updateStats();
+  // Storage usage
+  updateStorageUsage();
+
+  // Resize charts on tab switch
+  window.addEventListener('resize', () => {
+    visitorChart?.resize();
+    deviceChart?.resize();
+    salesChart?.resize();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════
+function loadProfile() {
+  if (profile.name) document.getElementById('pName').value = profile.name;
+  if (profile.title) document.getElementById('pTitle').value = profile.title;
+  if (profile.heroAbout) document.getElementById('pAboutEn').value = profile.heroAbout;
+  if (profile.heroAboutUr) document.getElementById('pAboutUr').value = profile.heroAboutUr;
+  if (profile.whatsapp) document.getElementById('pWhatsapp').value = profile.whatsapp;
+  if (profile.email) document.getElementById('pEmail').value = profile.email;
+  if (profile.location) document.getElementById('pLocation').value = profile.location;
+
+  if (profile.logo) {
+    document.getElementById('logoPreview').src = profile.logo;
+    document.getElementById('logoStatus').textContent = '✅ Uploaded';
+  }
+  if (profile.photo) {
+    document.getElementById('photoPreview').src = profile.photo;
+    document.getElementById('photoStatus').textContent = '✅ Uploaded';
+  }
+}
+
+document.getElementById('saveProfileBtn').addEventListener('click', () => {
+  profile = {
+    ...profile,
+    name: document.getElementById('pName').value.trim(),
+    title: document.getElementById('pTitle').value.trim(),
+    heroAbout: document.getElementById('pAboutEn').value.trim(),
+    heroAboutUr: document.getElementById('pAboutUr').value.trim(),
+    whatsapp: document.getElementById('pWhatsapp').value.trim(),
+    email: document.getElementById('pEmail').value.trim(),
+    location: document.getElementById('pLocation').value.trim()
+  };
+  localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+  showToast('✅ Profile saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// IMAGE PROCESSING
+// ═══════════════════════════════════════════════════════════
+function processImage(file, maxSize = 900, quality = 0.92) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 3 * 1024 * 1024) {
+      reject('Image 3MB se kam honi chahiye');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSize) { h = (h * maxSize) / w; w = maxSize; }
+        else if (h > maxSize) { w = (w * maxSize) / h; h = maxSize; }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const isPNG = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/svg+xml';
+        resolve(isPNG ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject('Image load error');
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject('File read error');
+    reader.readAsDataURL(file);
+  });
+}
+
+// Logo upload
+document.getElementById('logoInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const base64 = await processImage(file, 400, 1.0);
+    profile.logo = base64;
+    document.getElementById('logoPreview').src = base64;
+    document.getElementById('logoStatus').textContent = '✅ New logo selected';
+    localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+    showToast('✅ Logo saved!');
+  } catch (err) { showToast('❌ ' + err, true); }
+});
+
+document.getElementById('saveLogoBtn').addEventListener('click', () => {
+  if (!profile.logo) { showToast('❌ Upload logo first!', true); return; }
+  localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+  showToast('✅ Logo saved!');
+});
+
+// Photo upload
+document.getElementById('photoInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const base64 = await processImage(file, 900, 0.92);
+    profile.photo = base64;
+    document.getElementById('photoPreview').src = base64;
+    document.getElementById('photoStatus').textContent = '✅ New photo selected';
+    localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+    showToast('✅ Photo saved!');
+  } catch (err) { showToast('❌ ' + err, true); }
+});
+
+document.getElementById('savePhotoBtn').addEventListener('click', () => {
+  if (!profile.photo) { showToast('❌ Upload photo first!', true); return; }
+  localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+  showToast('✅ Photo saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════
+function loadTheme() {
+  renderThemes();
+  if (settings.colors) {
+    document.getElementById('customPrimary').value = settings.colors.primary;
+    document.getElementById('customPrimaryHex').value = settings.colors.primary;
+    document.getElementById('customSecondary').value = settings.colors.secondary;
+    document.getElementById('customSecondaryHex').value = settings.colors.secondary;
+    document.getElementById('customAccent').value = settings.colors.accent;
+    document.getElementById('customAccentHex').value = settings.colors.accent;
+  }
+}
+
+function renderThemes() {
+  const grid = document.getElementById('themesGrid');
+  grid.innerHTML = PRESET_THEMES.map((t, i) => `
+    <div class="theme-card" data-theme-index="${i}" onclick="selectTheme(${i})">
+      <div class="theme-preview">
+        <div style="background:${t.primary}"></div>
+        <div style="background:${t.secondary}"></div>
+        <div style="background:${t.accent}"></div>
+      </div>
+      <h4>${t.name}</h4>
+    </div>
+  `).join('');
+
+  if (settings.colors) {
+    PRESET_THEMES.forEach((t, i) => {
+      if (t.primary === settings.colors.primary) {
+        document.querySelector(`[data-theme-index="${i}"]`)?.classList.add('active');
+      }
+    });
+  }
+}
+
+window.selectTheme = function(index) {
+  const t = PRESET_THEMES[index];
+  document.getElementById('customPrimary').value = t.primary;
+  document.getElementById('customPrimaryHex').value = t.primary;
+  document.getElementById('customSecondary').value = t.secondary;
+  document.getElementById('customSecondaryHex').value = t.secondary;
+  document.getElementById('customAccent').value = t.accent;
+  document.getElementById('customAccentHex').value = t.accent;
+  document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-theme-index="${index}"]`)?.classList.add('active');
+};
+
+['Primary', 'Secondary', 'Accent'].forEach(c => {
+  const picker = document.getElementById('custom' + c);
+  const hex = document.getElementById('custom' + c + 'Hex');
+  picker.addEventListener('input', (e) => { hex.value = e.target.value; });
+  hex.addEventListener('input', (e) => {
+    if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) picker.value = e.target.value;
+  });
+});
+
+document.getElementById('saveThemeBtn').addEventListener('click', () => {
+  settings.colors = {
+    primary: document.getElementById('customPrimary').value,
+    secondary: document.getElementById('customSecondary').value,
+    accent: document.getElementById('customAccent').value
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Theme saved!');
+});
+
+document.getElementById('resetThemeBtn').addEventListener('click', () => {
+  delete settings.colors;
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  selectTheme(0);
+  showToast('✅ Theme reset!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// VIDEO
+// ═══════════════════════════════════════════════════════════
+function loadVideo() {
+  if (settings.videoUrl) document.getElementById('videoUrl').value = settings.videoUrl;
+  if (settings.videoOpacity) document.getElementById('videoOpacity').value = settings.videoOpacity;
+  if (settings.pexelsApiKey) document.getElementById('pexelsApiKey').value = settings.pexelsApiKey;
+  if (settings.pexelsQuery) document.getElementById('pexelsQuery').value = settings.pexelsQuery;
+}
+
+document.getElementById('saveVideoBtn').addEventListener('click', () => {
+  settings.videoUrl = document.getElementById('videoUrl').value.trim();
+  settings.videoOpacity = parseInt(document.getElementById('videoOpacity').value) || 15;
+  settings.pexelsApiKey = document.getElementById('pexelsApiKey').value.trim();
+  settings.pexelsQuery = document.getElementById('pexelsQuery').value.trim();
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Video settings saved!');
+});
+
+document.getElementById('clearVideoBtn').addEventListener('click', () => {
+  document.getElementById('videoUrl').value = '';
+  document.getElementById('pexelsApiKey').value = '';
+  document.getElementById('pexelsQuery').value = '';
+  delete settings.videoUrl;
+  delete settings.pexelsApiKey;
+  delete settings.pexelsQuery;
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Video cleared!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// AUDIO
+// ═══════════════════════════════════════════════════════════
+function loadAudio() {
+  if (settings.audioEnabled !== undefined) document.getElementById('audioEnabled').value = settings.audioEnabled;
+  if (settings.audioLang) document.getElementById('audioLang').value = settings.audioLang;
+  if (settings.audioWelcome) document.getElementById('audioWelcomeText').value = settings.audioWelcome;
+  if (settings.voiceVolume !== undefined) {
+    document.getElementById('voiceVolume').value = settings.voiceVolume;
+    document.getElementById('voiceVolumeVal').textContent = settings.voiceVolume + '%';
+  }
+  if (settings.voiceRate !== undefined) {
+    document.getElementById('voiceRate').value = settings.voiceRate;
+    document.getElementById('voiceRateVal').textContent = settings.voiceRate;
+  }
+  if (settings.voicePitch !== undefined) {
+    document.getElementById('voicePitch').value = settings.voicePitch;
+    document.getElementById('voicePitchVal').textContent = settings.voicePitch;
+  }
+  if (settings.audioDelay !== undefined) document.getElementById('audioDelay').value = settings.audioDelay;
+
+  if (settings.bgMusicEnabled !== undefined) document.getElementById('bgMusicEnabled').value = settings.bgMusicEnabled;
+  if (settings.bgMusicVolume !== undefined) {
+    document.getElementById('bgMusicVolume').value = settings.bgMusicVolume;
+    document.getElementById('bgMusicVolumeVal').textContent = settings.bgMusicVolume + '%';
+  }
+  if (settings.bgMusicUrl) document.getElementById('bgMusicUrl').value = settings.bgMusicUrl;
+  if (settings.bgMusicTitle) document.getElementById('bgMusicTitle').value = settings.bgMusicTitle;
+  if (settings.bgMusicArtist) document.getElementById('bgMusicArtist').value = settings.bgMusicArtist;
+
+  if (settings.welcomeVoiceFile) {
+    voiceFileBase64 = settings.welcomeVoiceFile;
+    document.getElementById('voiceFileStatus').textContent = '✅ Voice file loaded';
+  }
+  if (settings.bgMusicFile) {
+    bgMusicFileBase64 = settings.bgMusicFile;
+    document.getElementById('bgMusicFileStatus').textContent = '✅ Music file loaded';
+  }
+
+  loadVoices();
+}
+
+function loadVoices() {
+  const voiceSelect = document.getElementById('voiceName');
+  if (!voiceSelect || !('speechSynthesis' in window)) return;
+  
+  const populate = () => {
+    const voices = window.speechSynthesis.getVoices();
+    voiceSelect.innerHTML = '<option value="">Default Voice</option>';
+    voices.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = `${v.name} (${v.lang})`;
+      voiceSelect.appendChild(opt);
+    });
+    if (settings.voiceName) voiceSelect.value = settings.voiceName;
+  };
+  
+  populate();
+  if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = populate;
+  }
+}
+
+// Range sliders
+['voiceVolume', 'voiceRate', 'voicePitch', 'bgMusicVolume'].forEach(id => {
+  const slider = document.getElementById(id);
+  const valEl = document.getElementById(id + 'Val');
+  if (slider && valEl) {
+    slider.addEventListener('input', (e) => {
+      valEl.textContent = id === 'bgMusicVolume' || id === 'voiceVolume' ? e.target.value + '%' : e.target.value;
+    });
+  }
+});
+
+// Voice file upload
+document.getElementById('voiceFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('❌ File 5MB se kam!', true); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    voiceFileBase64 = ev.target.result;
+    document.getElementById('voiceFileStatus').textContent = '✅ Loaded (' + (file.size / 1024).toFixed(1) + ' KB)';
+    showToast('✅ Voice file ready!');
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('bgMusicFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { showToast('❌ File 10MB se kam!', true); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    bgMusicFileBase64 = ev.target.result;
+    document.getElementById('bgMusicFileStatus').textContent = '✅ Loaded (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+    showToast('✅ Music file ready!');
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('testAudioBtn').addEventListener('click', () => {
+  const text = document.getElementById('audioWelcomeText').value.trim();
+  if (!text) { showToast('❌ Welcome text likhein!', true); return; }
+  
+  if (voiceFileBase64) {
+    const audio = new Audio(voiceFileBase64);
+    audio.volume = parseInt(document.getElementById('voiceVolume').value) / 100;
+    audio.play();
+    showToast('🔊 Playing custom voice!');
+  } else if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = document.getElementById('audioLang').value;
+    u.rate = parseFloat(document.getElementById('voiceRate').value);
+    u.pitch = parseFloat(document.getElementById('voicePitch').value);
+    u.volume = parseInt(document.getElementById('voiceVolume').value) / 100;
+    const voiceName = document.getElementById('voiceName').value;
+    if (voiceName) {
+      const v = window.speechSynthesis.getVoices().find(v => v.name === voiceName);
+      if (v) u.voice = v;
+    }
+    window.speechSynthesis.speak(u);
+    showToast('🔊 Playing!');
+  }
+});
+
+document.getElementById('saveAudioBtn').addEventListener('click', () => {
+  settings.audioEnabled = document.getElementById('audioEnabled').value === 'true';
+  settings.audioLang = document.getElementById('audioLang').value;
+  settings.audioWelcome = document.getElementById('audioWelcomeText').value.trim();
+  settings.voiceName = document.getElementById('voiceName').value;
+  settings.voiceVolume = parseInt(document.getElementById('voiceVolume').value);
+  settings.voiceRate = parseFloat(document.getElementById('voiceRate').value);
+  settings.voicePitch = parseFloat(document.getElementById('voicePitch').value);
+  settings.audioDelay = parseInt(document.getElementById('audioDelay').value);
+
+  settings.bgMusicEnabled = document.getElementById('bgMusicEnabled').value === 'true';
+  settings.bgMusicVolume = parseInt(document.getElementById('bgMusicVolume').value);
+  settings.bgMusicUrl = document.getElementById('bgMusicUrl').value.trim();
+  settings.bgMusicTitle = document.getElementById('bgMusicTitle').value.trim();
+  settings.bgMusicArtist = document.getElementById('bgMusicArtist').value.trim();
+
+  if (voiceFileBase64) settings.welcomeVoiceFile = voiceFileBase64;
+  if (bgMusicFileBase64) settings.bgMusicFile = bgMusicFileBase64;
+
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Audio settings saved!');
+});
+
+document.getElementById('clearAudioBtn').addEventListener('click', () => {
+  if (!confirm('Clear all audio settings?')) return;
+  voiceFileBase64 = '';
+  bgMusicFileBase64 = '';
+  delete settings.audioEnabled;
+  delete settings.audioWelcome;
+  delete settings.welcomeVoiceFile;
+  delete settings.bgMusicEnabled;
+  delete settings.bgMusicFile;
+  delete settings.bgMusicUrl;
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('🗑️ Audio cleared');
+  loadAudio();
+});
+
+// ═══════════════════════════════════════════════════════════
+// VOICE ASSISTANT
+// ═══════════════════════════════════════════════════════════
+function loadVoiceAssistant() {
+  const va = settings.voiceAssistant || {};
+  if (va.type) document.getElementById('vaType').value = va.type;
+  if (va.name) document.getElementById('vaName').value = va.name;
+  if (va.lang) document.getElementById('vaLang').value = va.lang;
+  if (va.wakeWord) document.getElementById('vaWakeWord').value = va.wakeWord;
+  if (va.autoGreeting !== undefined) document.getElementById('vaAutoGreeting').value = va.autoGreeting;
+  if (va.showAvatar !== undefined) document.getElementById('vaShowAvatar').value = va.showAvatar;
+  if (va.greeting) document.getElementById('vaGreeting').value = va.greeting;
+}
+
+document.getElementById('saveVABtn').addEventListener('click', () => {
+  settings.voiceAssistant = {
+    type: document.getElementById('vaType').value,
+    name: document.getElementById('vaName').value.trim(),
+    lang: document.getElementById('vaLang').value,
+    wakeWord: document.getElementById('vaWakeWord').value.trim(),
+    autoGreeting: document.getElementById('vaAutoGreeting').value === 'true',
+    showAvatar: document.getElementById('vaShowAvatar').value === 'true',
+    greeting: document.getElementById('vaGreeting').value.trim()
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Voice assistant saved!');
+});
+
+document.getElementById('testVABtn').addEventListener('click', () => {
+  const type = document.getElementById('vaType').value;
+  const name = document.getElementById('vaName').value || (type === 'female' ? 'Ayesha' : 'Ali');
+  const text = `Hello! I am ${name}, your ${type} assistant. How can I help you?`;
+  
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = document.getElementById('vaLang').value;
+    const voices = window.speechSynthesis.getVoices();
+    const isFemale = type === 'female';
+    const voice = voices.find(v => {
+      const n = v.name.toLowerCase();
+      if (isFemale) return n.includes('female') || n.includes('zira') || n.includes('samantha');
+      return n.includes('male') || n.includes('david') || n.includes('daniel');
+    });
+    if (voice) u.voice = voice;
+    u.rate = isFemale ? 1.05 : 0.9;
+    u.pitch = isFemale ? 1.4 : 0.8;
+    window.speechSynthesis.speak(u);
+    showToast(`🔊 Testing ${type} voice: ${name}`);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════════════════
+function loadChat() {
+  const chat = settings.chat || {};
+  if (chat.name) document.getElementById('chatNameField').value = chat.name;
+  if (chat.status) document.getElementById('chatStatusField').value = chat.status;
+  if (chat.welcome) document.getElementById('chatWelcome').value = chat.welcome;
+  if (chat.replies) {
+    document.getElementById('chatPricing').value = chat.replies.pricing || '';
+    document.getElementById('chatServices').value = chat.replies.services || '';
+    document.getElementById('chatContact').value = chat.replies.contact || '';
+    document.getElementById('chatProject').value = chat.replies.project || '';
+    document.getElementById('chatDefault').value = chat.replies.default || '';
+  }
+  if (chat.position) document.getElementById('chatPosition').value = chat.position;
+  if (chat.workStart) document.getElementById('chatWorkStart').value = chat.workStart;
+  if (chat.workEnd) document.getElementById('chatWorkEnd').value = chat.workEnd;
+}
+
+document.getElementById('saveChatBtn').addEventListener('click', () => {
+  settings.chat = {
+    name: document.getElementById('chatNameField').value.trim(),
+    status: document.getElementById('chatStatusField').value.trim(),
+    welcome: document.getElementById('chatWelcome').value.trim(),
+    position: document.getElementById('chatPosition').value,
+    workStart: document.getElementById('chatWorkStart').value,
+    workEnd: document.getElementById('chatWorkEnd').value,
+    replies: {
+      pricing: document.getElementById('chatPricing').value.trim(),
+      services: document.getElementById('chatServices').value.trim(),
+      contact: document.getElementById('chatContact').value.trim(),
+      project: document.getElementById('chatProject').value.trim(),
+      default: document.getElementById('chatDefault').value.trim()
+    }
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Chat settings saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// WHATSAPP
+// ═══════════════════════════════════════════════════════════
+function loadWhatsApp() {
+  const wa = settings.whatsapp || {};
+  if (wa.number) document.getElementById('waNumber').value = wa.number;
+  if (wa.tooltip) document.getElementById('waTooltip').value = wa.tooltip;
+  if (wa.message) document.getElementById('waMessage').value = wa.message;
+  if (wa.enabled !== undefined) document.getElementById('waEnabled').value = wa.enabled;
+}
+
+document.getElementById('saveWaBtn').addEventListener('click', () => {
+  settings.whatsapp = {
+    number: document.getElementById('waNumber').value.trim(),
+    tooltip: document.getElementById('waTooltip').value.trim() || 'Chat on WhatsApp',
+    message: document.getElementById('waMessage').value.trim(),
+    enabled: document.getElementById('waEnabled').value === 'true'
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ WhatsApp saved!');
+});
+
+document.getElementById('testWaBtn').addEventListener('click', () => {
+  const number = document.getElementById('waNumber').value.trim();
+  const msg = document.getElementById('waMessage').value.trim();
+  if (!number) { showToast('❌ Number daalein!', true); return; }
+  window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`, '_blank');
+});
+
+// ═══════════════════════════════════════════════════════════
+// EMAIL
+// ═══════════════════════════════════════════════════════════
+function loadEmail() {
+  const ej = settings.emailjs || {};
+  if (ej.serviceId) document.getElementById('emailServiceId').value = ej.serviceId;
+  if (ej.templateId) document.getElementById('emailTemplateId').value = ej.templateId;
+  if (ej.publicKey) document.getElementById('emailPublicKey').value = ej.publicKey;
+}
+
+document.getElementById('saveEmailBtn').addEventListener('click', () => {
+  settings.emailjs = {
+    serviceId: document.getElementById('emailServiceId').value.trim(),
+    templateId: document.getElementById('emailTemplateId').value.trim(),
+    publicKey: document.getElementById('emailPublicKey').value.trim()
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Email settings saved!');
+});
+
+document.getElementById('testEmailBtn').addEventListener('click', () => {
+  const key = document.getElementById('emailPublicKey').value.trim();
+  const sid = document.getElementById('emailServiceId').value.trim();
+  const tid = document.getElementById('emailTemplateId').value.trim();
+  if (!key || !sid || !tid) { showToast('❌ All fields required!', true); return; }
+  showToast('✅ Format valid! Test from contact form.');
+});
+
+// ═══════════════════════════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════════════════════════
+function loadAnalytics() {
+  if (settings.analyticsId) {
+    document.getElementById('analyticsId').value = settings.analyticsId;
+    document.getElementById('analyticsStatus').textContent = '✅ ' + settings.analyticsId;
+    document.getElementById('analyticsStatus').style.color = '#4ade80';
+  }
+}
+
+document.getElementById('saveAnalyticsBtn').addEventListener('click', () => {
+  const id = document.getElementById('analyticsId').value.trim();
+  if (!id) { showToast('❌ ID daalein!', true); return; }
+  if (!id.startsWith('G-')) { showToast('❌ Format: G-XXXXXXXXXX', true); return; }
+  settings.analyticsId = id;
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  document.getElementById('analyticsStatus').textContent = '✅ ' + id;
+  document.getElementById('analyticsStatus').style.color = '#4ade80';
+  showToast('✅ Analytics saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// VISITORS
+// ═══════════════════════════════════════════════════════════
+function renderVisitorCharts() {
+  visitors = JSON.parse(localStorage.getItem(KEYS.VISITORS) || '{}');
+  
+  document.getElementById('vTotal').textContent = visitors.total || 0;
+  document.getElementById('vToday').textContent = visitors.today?.[new Date().toISOString().split('T')[0]] || 0;
+  document.getElementById('vUnique').textContent = visitors.unique || 0;
+
+  // Chart data - last 30 days
+  const history = visitors.history || [];
+  const labels = [];
+  const data = [];
+  
+  for (let i = 29; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    const dateStr = date.toISOString().split('T')[0];
+    labels.push(date.toLocaleDateString('en', { month: 'short', day: 'numeric' }));
+    const entry = history.find(h => h.date === dateStr);
+    data.push(entry ? entry.count : 0);
+  }
+
+  // Visitor chart
+  const ctx1 = document.getElementById('visitorChart');
+  if (ctx1) {
+    if (visitorChart) visitorChart.destroy();
+    visitorChart = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Visits',
+          data,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#6366f1',
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#cbd5e1' } }
+        },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  // Device chart
+  const devices = visitors.devices || { mobile: 0, desktop: 0, tablet: 0 };
+  const ctx2 = document.getElementById('deviceChart');
+  if (ctx2) {
+    if (deviceChart) deviceChart.destroy();
+    deviceChart = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Mobile', 'Desktop', 'Tablet'],
+        datasets: [{
+          data: [devices.mobile || 0, devices.desktop || 0, devices.tablet || 0],
+          backgroundColor: ['#6366f1', '#a855f7', '#ec4899'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#cbd5e1' } }
+        }
+      }
+    });
+  }
+
+  // Browsers
+  const browsers = visitors.browsers || {};
+  const total = Object.values(browsers).reduce((a, b) => a + b, 0) || 1;
+  const browserList = document.getElementById('browserStats');
+  if (browserList) {
+    browserList.innerHTML = Object.entries(browsers).map(([b, count]) => {
+      const pct = ((count / total) * 100).toFixed(1);
+      return `
+        <div style="margin-bottom:0.8rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.3rem;">
+            <span><strong>${b}</strong></span>
+            <span>${count} (${pct}%)</span>
+          </div>
+          <div style="height:8px; background:rgba(255,255,255,0.05); border-radius:10px; overflow:hidden;">
+            <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#6366f1,#a855f7); border-radius:10px;"></div>
+          </div>
+        </div>
+      `;
+    }).join('') || '<p style="color:var(--text-muted); text-align:center;">No data yet</p>';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SALES
+// ═══════════════════════════════════════════════════════════
+function loadSalesList() {
+  sales = JSON.parse(localStorage.getItem(KEYS.SALES) || '[]');
+  
+  // Stats
+  const total = sales.reduce((sum, s) => sum + (s.status === 'paid' ? s.amount : 0), 0);
+  const thisMonth = sales.filter(s => {
+    const d = new Date(s.date);
+    const now = new Date();
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() && s.status === 'paid';
+  }).reduce((sum, s) => sum + s.amount, 0);
+  const pending = sales.filter(s => s.status === 'pending').reduce((sum, s) => sum + s.amount, 0);
+  const paidCount = sales.filter(s => s.status === 'paid').length;
+
+  document.getElementById('sRevenue').textContent = 'PKR ' + total.toLocaleString();
+  document.getElementById('sMonth').textContent = 'PKR ' + thisMonth.toLocaleString();
+  document.getElementById('sPending').textContent = 'PKR ' + pending.toLocaleString();
+  document.getElementById('sPaid').textContent = paidCount;
+
+  // List
+  const list = document.getElementById('salesList');
+  if (sales.length === 0) {
+    list.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No sales yet</p></div>';
+    return;
+  }
+
+  list.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sales.slice().reverse().map(s => `
+          <tr>
+            <td>${new Date(s.date).toLocaleDateString()}</td>
+            <td>${escapeHtml(s.customer)}</td>
+            <td>${escapeHtml(s.product)}</td>
+            <td>PKR ${s.amount.toLocaleString()}</td>
+            <td>${s.method}</td>
+            <td><span class="badge ${s.status}">${s.status}</span></td>
+            <td>
+              <button class="delete-btn" onclick="deleteSale(${s.id})" style="width:32px;height:32px;background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:8px;cursor:pointer;">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+document.getElementById('addSaleBtn').addEventListener('click', () => {
+  const customer = document.getElementById('saleCustomer').value.trim();
+  const product = document.getElementById('saleProduct').value.trim();
+  const amount = parseFloat(document.getElementById('saleAmount').value);
+  if (!customer || !product || !amount) {
+    showToast('❌ All fields required!', true);
+    return;
+  }
+
+  sales.push({
+    id: Date.now(),
+    customer,
+    product,
+    amount,
+    method: document.getElementById('saleMethod').value,
+    status: document.getElementById('saleStatus').value,
+    date: document.getElementById('saleDate').value || new Date().toISOString().split('T')[0]
+  });
+
+  localStorage.setItem(KEYS.SALES, JSON.stringify(sales));
+  document.getElementById('saleCustomer').value = '';
+  document.getElementById('saleProduct').value = '';
+  document.getElementById('saleAmount').value = '';
+  document.getElementById('saleDate').value = '';
+  
+  loadSalesList();
+  renderSalesChart();
+  updateStats();
+  showToast('✅ Sale added!');
+});
+
+window.deleteSale = function(id) {
+  if (!confirm('Delete this sale?')) return;
+  sales = sales.filter(s => s.id !== id);
+  localStorage.setItem(KEYS.SALES, JSON.stringify(sales));
+  loadSalesList();
+  renderSalesChart();
+  updateStats();
+  showToast('🗑️ Deleted');
+};
+
+function renderSalesChart() {
+  const ctx = document.getElementById('salesChart');
+  if (!ctx) return;
+
+  // Group by month for last 6 months
+  const months = [];
+  const data = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date();
+    d.setMonth(d.getMonth() - i);
+    const monthName = d.toLocaleDateString('en', { month: 'short' });
+    months.push(monthName);
+    const total = sales.filter(s => {
+      const sd = new Date(s.date);
+      return sd.getMonth() === d.getMonth() && sd.getFullYear() === d.getFullYear() && s.status === 'paid';
+    }).reduce((sum, s) => sum + s.amount, 0);
+    data.push(total);
+  }
+
+  if (salesChart) salesChart.destroy();
+  salesChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Revenue (PKR)',
+        data,
+        backgroundColor: 'rgba(99, 102, 241, 0.6)',
+        borderColor: '#6366f1',
+        borderWidth: 2,
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#cbd5e1' } } },
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+document.getElementById('exportSalesBtn').addEventListener('click', () => {
+  if (sales.length === 0) { showToast('❌ No sales!', true); return; }
+  const csv = ['Date,Customer,Product,Amount,Method,Status',
+    ...sales.map(s => `${s.date},${s.customer},${s.product},${s.amount},${s.method},${s.status}`)
+  ].join('\n');
+  downloadFile(csv, `sales-${Date.now()}.csv`, 'text/csv');
+  showToast('📥 CSV downloaded!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// PROJECTS
+// ═══════════════════════════════════════════════════════════
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const projectForm = document.getElementById('projectForm');
+const imagePreview = document.getElementById('imagePreview');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleProjectImage(file);
+});
+fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleProjectImage(e.target.files[0]); });
+
+async function handleProjectImage(file) {
+  try {
+    const base64 = await processImage(file, 800, 0.88);
+    currentImageBase64 = base64;
+    imagePreview.src = base64;
+    projectForm.style.display = 'block';
+    uploadArea.style.display = 'none';
+    showToast('✅ Image ready!');
+  } catch (err) { showToast('❌ ' + err, true); }
+}
+
+document.getElementById('saveProjectBtn').addEventListener('click', () => {
+  const title = document.getElementById('projectTitle').value.trim();
+  const category = document.getElementById('projectCategory').value.trim() || 'web';
+  const tags = document.getElementById('projectTags').value.trim();
+  const desc = document.getElementById('projectDesc').value.trim();
+  const url = document.getElementById('projectUrl').value.trim();
+
+  if (!title || !desc) { showToast('❌ Title & Description zaroori!', true); return; }
+  if (!currentImageBase64) { showToast('❌ Image upload karein!', true); return; }
+
+  const projectData = {
+    title,
+    category,
+    description: desc,
+    url,
+    tags: tags ? tags.split(',').map(t => t.trim()).filter(Boolean) : [],
+    image: currentImageBase64,
+    date: new Date().toISOString()
+  };
+
+  if (editingProjectId) {
+    const idx = projects.findIndex(p => p.id === editingProjectId);
+    if (idx !== -1) {
+      projects[idx] = { ...projects[idx], ...projectData };
+    }
+    editingProjectId = null;
+    showToast('✅ Project updated!');
+  } else {
+    projects.push({ id: Date.now(), ...projectData });
+    showToast('✅ Project saved!');
+  }
+
+  localStorage.setItem(KEYS.PROJECTS, JSON.stringify(projects));
+  resetProjectForm();
+  loadProjectsList();
+  updateStats();
+});
+
+document.getElementById('cancelProjectBtn').addEventListener('click', resetProjectForm);
+
+function resetProjectForm() {
+  document.getElementById('projectTitle').value = '';
+  document.getElementById('projectCategory').value = '';
+  document.getElementById('projectTags').value = '';
+  document.getElementById('projectDesc').value = '';
+  document.getElementById('projectUrl').value = '';
+  currentImageBase64 = '';
+  fileInput.value = '';
+  imagePreview.src = '';
+  projectForm.style.display = 'none';
+  uploadArea.style.display = 'block';
+  editingProjectId = null;
+}
+
+function loadProjectsList() {
+  const container = document.getElementById('projectsContainer');
+  document.getElementById('projectsCount').textContent = projects.length;
+
+  if (projects.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No projects yet</p></div>';
+    return;
+  }
+
+  container.innerHTML = projects.map(p => `
+    <div class="project-item">
+      <img src="${p.image}" alt="${escapeHtml(p.title)}">
+      <div class="info">
+        <h4>${escapeHtml(p.title)}</h4>
+        <p>${escapeHtml(p.description.substring(0, 60))}${p.description.length > 60 ? '...' : ''}</p>
+      </div>
+      <div class="item-actions">
+        <button class="edit-btn" onclick="editProject(${p.id})"><i class="fas fa-edit"></i></button>
+        <button class="delete-btn" onclick="deleteProject(${p.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.editProject = function(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  editingProjectId = id;
+  document.getElementById('projectTitle').value = p.title;
+  document.getElementById('projectCategory').value = p.category || '';
+  document.getElementById('projectTags').value = (p.tags || []).join(', ');
+  document.getElementById('projectDesc').value = p.description;
+  document.getElementById('projectUrl').value = p.url || '';
+  currentImageBase64 = p.image;
+  imagePreview.src = p.image;
+  projectForm.style.display = 'block';
+  uploadArea.style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('✏️ Edit mode');
+};
+
+window.deleteProject = function(id) {
+  if (!confirm('Delete this project?')) return;
+  projects = projects.filter(p => p.id !== id);
+  localStorage.setItem(KEYS.PROJECTS, JSON.stringify(projects));
+  loadProjectsList();
+  updateStats();
+  showToast('🗑️ Deleted');
+};
+
+// ═══════════════════════════════════════════════════════════
+// IMAGE CROPPER
+// ═══════════════════════════════════════════════════════════
+const cropperUploadArea = document.getElementById('cropperUploadArea');
+const cropperFileInput = document.getElementById('cropperFileInput');
+const cropperWorkspace = document.getElementById('cropperWorkspace');
+const cropperImage = document.getElementById('cropperImage');
+
+cropperUploadArea.addEventListener('click', () => cropperFileInput.click());
+cropperUploadArea.addEventListener('dragover', (e) => { e.preventDefault(); cropperUploadArea.classList.add('dragover'); });
+cropperUploadArea.addEventListener('dragleave', () => cropperUploadArea.classList.remove('dragover'));
+cropperUploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  cropperUploadArea.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) initCropper(file);
+});
+cropperFileInput.addEventListener('change', (e) => { if (e.target.files[0]) initCropper(e.target.files[0]); });
+
+function initCropper(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    cropperImage.src = e.target.result;
+    cropperUploadArea.style.display = 'none';
+    cropperWorkspace.style.display = 'block';
+
+    if (cropperInstance) cropperInstance.destroy();
+    cropperInstance = new Cropper(cropperImage, {
+      viewMode: 1,
+      dragMode: 'move',
+      aspectRatio: NaN,
+      autoCropArea: 0.8,
+      restore: false,
+      guides: true,
+      center: true,
+      highlight: false,
+      cropBoxMovable: true,
+      cropBoxResizable: true,
+      toggleDragModeOnDblclick: false
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('cropFreeBtn').addEventListener('click', () => {
+  cropperInstance?.setAspectRatio(NaN);
+});
+document.getElementById('crop1x1Btn').addEventListener('click', () => {
+  cropperInstance?.setAspectRatio(1);
+});
+document.getElementById('crop16x9Btn').addEventListener('click', () => {
+  cropperInstance?.setAspectRatio(16/9);
+});
+document.getElementById('crop4x3Btn').addEventListener('click', () => {
+  cropperInstance?.setAspectRatio(4/3);
+});
+document.getElementById('crop9x16Btn').addEventListener('click', () => {
+  cropperInstance?.setAspectRatio(9/16);
+});
+
+document.getElementById('cropZoomIn').addEventListener('click', () => cropperInstance?.zoom(0.1));
+document.getElementById('cropZoomOut').addEventListener('click', () => cropperInstance?.zoom(-0.1));
+document.getElementById('cropRotateLeft').addEventListener('click', () => cropperInstance?.rotate(-90));
+document.getElementById('cropRotateRight').addEventListener('click', () => cropperInstance?.rotate(90));
+document.getElementById('cropFlipH').addEventListener('click', () => {
+  const d = cropperInstance?.getData();
+  cropperInstance?.scaleX(d ? -d.scaleX : -1);
+});
+document.getElementById('cropFlipV').addEventListener('click', () => {
+  const d = cropperInstance?.getData();
+  cropperInstance?.scaleY(d ? -d.scaleY : -1);
+});
+document.getElementById('cropReset').addEventListener('click', () => cropperInstance?.reset());
+
+document.getElementById('cropQuality').addEventListener('input', (e) => {
+  document.getElementById('cropQualityVal').textContent = e.target.value + '%';
+});
+
+document.getElementById('cropFilter').addEventListener('change', (e) => {
+  cropperImage.style.filter = e.target.value === 'none' ? '' : e.target.value;
+});
+
+document.getElementById('cropSaveBtn').addEventListener('click', () => {
+  const filter = document.getElementById('cropFilter').value;
+  const quality = parseInt(document.getElementById('cropQuality').value) / 100;
+
+  const canvas = cropperInstance.getCroppedCanvas();
+  if (filter && filter !== 'none') {
+    const ctx = canvas.getContext('2d');
+    ctx.filter = filter;
+    ctx.drawImage(canvas, 0, 0);
+  }
+  const cropped = canvas.toDataURL('image/jpeg', quality);
+  currentImageBase64 = cropped;
+  imagePreview.src = cropped;
+  projectForm.style.display = 'block';
+  uploadArea.style.display = 'none';
+
+  // Switch to projects tab
+  switchTab('projects');
+  showToast('✅ Cropped image ready! Fill project details.');
+});
+
+document.getElementById('cropDownloadBtn').addEventListener('click', () => {
+  const canvas = cropperInstance.getCroppedCanvas();
+  canvas.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cropped-${Date.now()}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📥 Downloaded!');
+  });
+});
+
+document.getElementById('cropCancelBtn').addEventListener('click', () => {
+  if (cropperInstance) cropperInstance.destroy();
+  cropperInstance = null;
+  cropperWorkspace.style.display = 'none';
+  cropperUploadArea.style.display = 'block';
+  cropperFileInput.value = '';
+});
+
+// ═══════════════════════════════════════════════════════════
+// BLOG EDITOR (Quill)
+// ═══════════════════════════════════════════════════════════
+function initQuillEditor() {
+  quillEditor = new Quill('#blogEditor', {
+    theme: 'snow',
+    placeholder: 'Write your blog post here...',
+    modules: {
+      toolbar: [
+        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'align': [] }],
+        ['blockquote', 'code-block'],
+        ['link', 'image'],
+        ['clean']
+      ]
+    }
+  });
+}
+
+document.getElementById('saveBlogBtn').addEventListener('click', () => {
+  if (!quillEditor) initQuillEditor();
+  
+  const title = document.getElementById('blogTitle').value.trim();
+  const content = quillEditor.root.innerHTML;
+  const contentText = quillEditor.getText().trim();
+
+  if (!title || !contentText) {
+    showToast('❌ Title & Content zaroori!', true);
+    return;
+  }
+
+  const wordCount = contentText.split(/\s+/).length;
+  const readingTime = Math.ceil(wordCount / 200);
+
+  const postData = {
+    title,
+    category: document.getElementById('blogCategory').value.trim() || 'General',
+    image: document.getElementById('blogImageUrl').value.trim(),
+    excerpt: document.getElementById('blogExcerpt').value.trim(),
+    content: content,
+    contentText: contentText,
+    status: document.getElementById('blogStatus').value,
+    tags: document.getElementById('blogTags').value.split(',').map(t => t.trim()).filter(Boolean),
+    readingTime,
+    wordCount,
+    date: new Date().toISOString()
+  };
+
+  if (editingBlogId) {
+    const idx = blogPosts.findIndex(p => p.id === editingBlogId);
+    if (idx !== -1) blogPosts[idx] = { ...blogPosts[idx], ...postData };
+    editingBlogId = null;
+    showToast('✅ Post updated!');
+  } else {
+    blogPosts.push({ id: Date.now(), ...postData });
+    showToast('✅ Post saved!');
+  }
+
+  localStorage.setItem(KEYS.BLOG, JSON.stringify(blogPosts));
+  clearBlogForm();
+  loadBlogList();
+  updateStats();
+});
+
+document.getElementById('clearBlogBtn').addEventListener('click', clearBlogForm);
+
+function clearBlogForm() {
+  document.getElementById('blogTitle').value = '';
+  document.getElementById('blogCategory').value = '';
+  document.getElementById('blogImageUrl').value = '';
+  document.getElementById('blogExcerpt').value = '';
+  document.getElementById('blogStatus').value = 'draft';
+  document.getElementById('blogTags').value = '';
+  if (quillEditor) quillEditor.root.innerHTML = '';
+  editingBlogId = null;
+}
+
+function loadBlogList() {
+  blogPosts = JSON.parse(localStorage.getItem(KEYS.BLOG) || '[]');
+  const container = document.getElementById('blogList');
+  document.getElementById('blogCount').textContent = blogPosts.length;
+
+  if (blogPosts.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-newspaper"></i><p>No blog posts yet</p></div>';
+    return;
+  }
+
+  container.innerHTML = blogPosts.map(p => `
+    <div class="project-item">
+      <div style="width:60px;height:60px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:white;flex-shrink:0;">
+        <i class="fas fa-newspaper"></i>
+      </div>
+      <div class="info">
+        <h4>${escapeHtml(p.title)}</h4>
+        <p>${escapeHtml(p.category)} • ${p.status} • ${new Date(p.date).toLocaleDateString()}</p>
+      </div>
+      <div class="item-actions">
+        <button class="edit-btn" onclick="editBlog(${p.id})"><i class="fas fa-edit"></i></button>
+        <button class="delete-btn" onclick="deleteBlog(${p.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.editBlog = function(id) {
+  const post = blogPosts.find(p => p.id === id);
+  if (!post) return;
+  if (!quillEditor) initQuillEditor();
+  editingBlogId = id;
+  document.getElementById('blogTitle').value = post.title;
+  document.getElementById('blogCategory').value = post.category;
+  document.getElementById('blogImageUrl').value = post.image || '';
+  document.getElementById('blogExcerpt').value = post.excerpt || '';
+  document.getElementById('blogStatus').value = post.status;
+  document.getElementById('blogTags').value = (post.tags || []).join(', ');
+  quillEditor.root.innerHTML = post.content;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('✏️ Edit mode');
+};
+
+window.deleteBlog = function(id) {
+  if (!confirm('Delete this post?')) return;
+  blogPosts = blogPosts.filter(p => p.id !== id);
+  localStorage.setItem(KEYS.BLOG, JSON.stringify(blogPosts));
+  loadBlogList();
+  updateStats();
+  showToast('🗑️ Deleted');
+};
+
+// ═══════════════════════════════════════════════════════════
+// VIDEO RECORDER
+// ═══════════════════════════════════════════════════════════
+let cameraStream = null;
+const recorderPreview = document.getElementById('recorderPreview');
+const recordBtn = document.getElementById('recordBtn');
+const recordingTimer = document.getElementById('recordingTimer');
+
+document.getElementById('startCameraBtn').addEventListener('click', async () => {
+  const type = document.getElementById('recorderType').value;
+  try {
+    if (type === 'screen') {
+      cameraStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    } else if (type === 'audio') {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } else {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    }
+
+    if (type !== 'audio') {
+      recorderPreview.srcObject = cameraStream;
+      recorderPreview.style.display = 'block';
+      recorderPreview.muted = true;
+      recorderPreview.play();
+    }
+
+    recordBtn.style.display = 'flex';
+    showToast('✅ Camera ready!');
+  } catch (err) {
+    showToast('❌ Camera access denied!', true);
+    console.error(err);
+  }
+});
+
+recordBtn.addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+});
+
+function startRecording() {
+  if (!cameraStream) { showToast('❌ Start camera first!', true); return; }
+  
+  recordedChunks = [];
+  const type = document.getElementById('recorderType').value;
+  const options = { mimeType: 'video/webm;codecs=vp9,opus' };
+  
+  try {
+    mediaRecorder = new MediaRecorder(cameraStream, options);
+  } catch (e) {
+    try {
+      mediaRecorder = new MediaRecorder(cameraStream, { mimeType: 'video/webm' });
+    } catch (e2) {
+      mediaRecorder = new MediaRecorder(cameraStream);
+    }
+  }
+
+  mediaRecorder.ondataavailable = (e) => {
+    if (e.data.size > 0) recordedChunks.push(e.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    
+    const container = document.getElementById('recordedPreviewContainer');
+    const preview = document.getElementById('recordedPreview');
+    preview.src = url;
+    preview.dataset.url = url;
+    container.style.display = 'block';
+
+    // Hide live preview
+    recorderPreview.style.display = 'none';
+    recordBtn.style.display = 'none';
+    recordingTimer.style.display = 'none';
+  };
+
+  mediaRecorder.start();
+  recordBtn.classList.add('recording');
+  recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+  recordingTimer.style.display = 'block';
+  recordingSeconds = 0;
+  
+  recordingInterval = setInterval(() => {
+    recordingSeconds++;
+    const h = String(Math.floor(recordingSeconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((recordingSeconds % 3600) / 60)).padStart(2, '0');
+    const s = String(recordingSeconds % 60).padStart(2, '0');
+    recordingTimer.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+
+  showToast('🔴 Recording...');
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    clearInterval(recordingInterval);
+    recordBtn.classList.remove('recording');
+    recordBtn.innerHTML = '<i class="fas fa-circle"></i>';
+    showToast('⏹️ Recording stopped');
+  }
+}
+
+document.getElementById('saveRecordingBtn').addEventListener('click', () => {
+  const preview = document.getElementById('recordedPreview');
+  const url = preview.dataset.url;
+  const title = document.getElementById('recorderTitle').value.trim() || 'Video Message';
+  const type = document.getElementById('recorderType').value;
+
+  if (!url) { showToast('❌ No recording!', true); return; }
+
+  // Fetch blob and convert to base64
+  fetch(url)
+    .then(res => res.blob())
+    .then(blob => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        videoMessages.push({
+          id: Date.now(),
+          title,
+          type,
+          video: e.target.result,
+          date: new Date().toISOString()
+        });
+        localStorage.setItem(KEYS.VIDEOS, JSON.stringify(videoMessages));
+        loadVideoMessagesList();
+        updateStats();
+        discardRecording();
+        showToast('✅ Recording saved!');
+      };
+      reader.readAsDataURL(blob);
+    });
+});
+
+document.getElementById('downloadRecordingBtn').addEventListener('click', () => {
+  const url = document.getElementById('recordedPreview').dataset.url;
+  if (!url) { showToast('❌ No recording!', true); return; }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `recording-${Date.now()}.webm`;
+  a.click();
+  showToast('📥 Downloaded!');
+});
+
+document.getElementById('discardRecordingBtn').addEventListener('click', discardRecording);
+
+function discardRecording() {
+  const container = document.getElementById('recordedPreviewContainer');
+  const preview = document.getElementById('recordedPreview');
+  preview.src = '';
+  delete preview.dataset.url;
+  container.style.display = 'none';
+  recorderPreview.style.display = 'none';
+  recordBtn.style.display = 'none';
+  recordingTimer.style.display = 'none';
+  
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  showToast('🗑️ Discarded');
+}
+
+function loadVideoMessagesList() {
+  videoMessages = JSON.parse(localStorage.getItem(KEYS.VIDEOS) || '[]');
+  const container = document.getElementById('videoMessagesList');
+  document.getElementById('videosCount').textContent = videoMessages.length;
+
+  if (videoMessages.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-video"></i><p>No videos yet</p></div>';
+    return;
+  }
+
+  container.innerHTML = videoMessages.map(v => `
+    <div class="project-item">
+      <div style="width:80px;height:60px;border-radius:10px;background:#000;display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0;overflow:hidden;">
+        <video src="${v.video}" style="width:100%;height:100%;object-fit:cover;" muted></video>
+      </div>
+      <div class="info">
+        <h4>${escapeHtml(v.title)}</h4>
+        <p>${v.type} • ${new Date(v.date).toLocaleDateString()}</p>
+      </div>
+      <div class="item-actions">
+        <button class="delete-btn" onclick="deleteVideo(${v.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.deleteVideo = function(id) {
+  if (!confirm('Delete this video?')) return;
+  videoMessages = videoMessages.filter(v => v.id !== id);
+  localStorage.setItem(KEYS.VIDEOS, JSON.stringify(videoMessages));
+  loadVideoMessagesList();
+  updateStats();
+  showToast('🗑️ Deleted');
+};
+
+// ═══════════════════════════════════════════════════════════
+// CHAT HISTORY
+// ═══════════════════════════════════════════════════════════
+function loadChatHistoryList() {
+  chatHistory = JSON.parse(localStorage.getItem(KEYS.CHAT) || '[]');
+  const container = document.getElementById('chatHistoryList');
+
+  if (chatHistory.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-comments"></i><p>No chat history</p></div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr><th>Time</th><th>Sender</th><th>Message</th></tr>
+      </thead>
+      <tbody>
+        ${chatHistory.slice().reverse().map(m => `
+          <tr>
+            <td>${new Date(m.time).toLocaleString()}</td>
+            <td><span class="badge ${m.sender === 'user' ? 'info' : 'success'}">${m.sender}</span></td>
+            <td>${escapeHtml(m.text.substring(0, 80))}${m.text.length > 80 ? '...' : ''}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+document.getElementById('clearChatHistoryBtn').addEventListener('click', () => {
+  if (!confirm('Clear chat history?')) return;
+  chatHistory = [];
+  localStorage.setItem(KEYS.CHAT, JSON.stringify([]));
+  loadChatHistoryList();
+  updateStats();
+  showToast('🗑️ History cleared');
+});
+
+// ═══════════════════════════════════════════════════════════
+// NEWSLETTER
+// ═══════════════════════════════════════════════════════════
+function loadNewsletterList() {
+  newsletter = JSON.parse(localStorage.getItem(KEYS.NEWSLETTER) || '[]');
+  const container = document.getElementById('newsletterList');
+
+  if (newsletter.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-envelope"></i><p>No subscribers</p></div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr><th>#</th><th>Email</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        ${newsletter.map((s, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(s.email)}</td>
+            <td>${new Date(s.date).toLocaleDateString()}</td>
+            <td>
+              <button onclick="deleteSubscriber(${s.id})" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:8px;width:32px;height:32px;cursor:pointer;">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+window.deleteSubscriber = function(id) {
+  newsletter = newsletter.filter(s => s.id !== id);
+  localStorage.setItem(KEYS.NEWSLETTER, JSON.stringify(newsletter));
+  loadNewsletterList();
+  updateStats();
+  showToast('🗑️ Removed');
+};
+
+document.getElementById('exportNewsletterBtn').addEventListener('click', () => {
+  if (newsletter.length === 0) { showToast('❌ No subscribers!', true); return; }
+  const csv = ['Email,Date', ...newsletter.map(s => `${s.email},${s.date}`)].join('\n');
+  downloadFile(csv, `newsletter-${Date.now()}.csv`, 'text/csv');
+  showToast('📥 CSV downloaded!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// APPOINTMENTS
+// ═══════════════════════════════════════════════════════════
+function loadAppointmentsList() {
+  appointments = JSON.parse(localStorage.getItem(KEYS.APPOINTMENTS) || '[]');
+  const container = document.getElementById('appointmentsList');
+
+  if (appointments.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-calendar"></i><p>No appointments</p></div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr><th>Date</th><th>Time</th><th>Name</th><th>Service</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        ${appointments.slice().reverse().map(a => `
+          <tr>
+            <td>${a.date}</td>
+            <td>${a.time}</td>
+            <td>${escapeHtml(a.name)}<br><small style="color:#94a3b8;">${escapeHtml(a.email)}</small></td>
+            <td>${a.service}</td>
+            <td><span class="badge warning">${a.status}</span></td>
+            <td>
+              <button onclick="deleteAppointment(${a.id})" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:8px;width:32px;height:32px;cursor:pointer;">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+window.deleteAppointment = function(id) {
+  appointments = appointments.filter(a => a.id !== id);
+  localStorage.setItem(KEYS.APPOINTMENTS, JSON.stringify(appointments));
+  loadAppointmentsList();
+  updateStats();
+  showToast('🗑️ Deleted');
+};
+
+// ═══════════════════════════════════════════════════════════
+// REVIEWS
+// ═══════════════════════════════════════════════════════════
+document.getElementById('addReviewBtn').addEventListener('click', () => {
+  const name = document.getElementById('reviewName').value.trim();
+  const role = document.getElementById('reviewRole').value.trim();
+  const rating = parseInt(document.getElementById('reviewRating').value);
+  const text = document.getElementById('reviewText').value.trim();
+
+  if (!name || !text) { showToast('❌ Name & Text required!', true); return; }
+
+  reviews.push({
+    id: Date.now(),
+    name,
+    role: role || 'Client',
+    rating,
+    text,
+    date: new Date().toISOString()
+  });
+
+  localStorage.setItem(KEYS.REVIEWS, JSON.stringify(reviews));
+  document.getElementById('reviewName').value = '';
+  document.getElementById('reviewRole').value = '';
+  document.getElementById('reviewText').value = '';
+  loadReviewsList();
+  updateStats();
+  showToast('✅ Review added!');
+});
+
+function loadReviewsList() {
+  reviews = JSON.parse(localStorage.getItem(KEYS.REVIEWS) || '[]');
+  const container = document.getElementById('reviewsList');
+  document.getElementById('reviewsCount').textContent = reviews.length;
+
+  if (reviews.length === 0) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-star"></i><p>No reviews yet</p></div>';
+    return;
+  }
+
+  container.innerHTML = reviews.map(r => `
+    <div class="project-item">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:white;font-weight:700;flex-shrink:0;">
+        ${r.name.charAt(0).toUpperCase()}
+      </div>
+      <div class="info">
+        <h4>${escapeHtml(r.name)} <span style="color:#fbbf24;">${'★'.repeat(r.rating)}</span></h4>
+        <p>${escapeHtml(r.text.substring(0, 70))}${r.text.length > 70 ? '...' : ''}</p>
+      </div>
+      <div class="item-actions">
+        <button class="delete-btn" onclick="deleteReview(${r.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.deleteReview = function(id) {
+  if (!confirm('Delete review?')) return;
+  reviews = reviews.filter(r => r.id !== id);
+  localStorage.setItem(KEYS.REVIEWS, JSON.stringify(reviews));
+  loadReviewsList();
+  updateStats();
+  showToast('🗑️ Deleted');
+};
+
+// ═══════════════════════════════════════════════════════════
+// PAYMENT
+// ═══════════════════════════════════════════════════════════
+function loadPayment() {
+  const p = settings.payment || {};
+  if (p.provider) document.getElementById('payProvider').value = p.provider;
+  if (p.buttonText) document.getElementById('payButtonText').value = p.buttonText;
+  if (p.link) document.getElementById('payLink').value = p.link;
+  if (p.enabled !== undefined) document.getElementById('payEnabled').value = p.enabled;
+}
+
+document.getElementById('savePayBtn').addEventListener('click', () => {
+  settings.payment = {
+    provider: document.getElementById('payProvider').value,
+    buttonText: document.getElementById('payButtonText').value.trim() || 'Pay Now',
+    link: document.getElementById('payLink').value.trim(),
+    enabled: document.getElementById('payEnabled').value === 'true'
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Payment saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// PWA
+// ═══════════════════════════════════════════════════════════
+function loadPWA() {
+  const p = settings.pwa || {};
+  if (p.name) document.getElementById('pwaName').value = p.name;
+  if (p.shortName) document.getElementById('pwaShortName').value = p.shortName;
+  if (p.description) document.getElementById('pwaDescription').value = p.description;
+  if (p.themeColor) {
+    document.getElementById('pwaThemeColor').value = p.themeColor;
+    document.getElementById('pwaThemeColorHex').value = p.themeColor;
+  }
+  if (p.bgColor) {
+    document.getElementById('pwaBgColor').value = p.bgColor;
+    document.getElementById('pwaBgColorHex').value = p.bgColor;
+  }
+}
+
+['pwaThemeColor', 'pwaBgColor'].forEach(id => {
+  const picker = document.getElementById(id);
+  const hex = document.getElementById(id + 'Hex');
+  picker.addEventListener('input', (e) => { hex.value = e.target.value; });
+  hex.addEventListener('input', (e) => {
+    if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) picker.value = e.target.value;
+  });
+});
+
+document.getElementById('savePwaBtn').addEventListener('click', () => {
+  settings.pwa = {
+    name: document.getElementById('pwaName').value.trim() || 'MAasty',
+    shortName: document.getElementById('pwaShortName').value.trim() || 'MAasty',
+    description: document.getElementById('pwaDescription').value.trim(),
+    themeColor: document.getElementById('pwaThemeColor').value,
+    bgColor: document.getElementById('pwaBgColor').value
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ PWA saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// SOCIAL
+// ═══════════════════════════════════════════════════════════
+function loadSocial() {
+  const s = settings.social || {};
+  ['github', 'linkedin', 'twitter', 'instagram', 'facebook', 'youtube'].forEach(k => {
+    const el = document.getElementById('social' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el && s[k]) el.value = s[k];
+  });
+}
+
+document.getElementById('saveSocialBtn').addEventListener('click', () => {
+  settings.social = {
+    github: document.getElementById('socialGithub').value.trim(),
+    linkedin: document.getElementById('socialLinkedin').value.trim(),
+    twitter: document.getElementById('socialTwitter').value.trim(),
+    instagram: document.getElementById('socialInstagram').value.trim(),
+    facebook: document.getElementById('socialFacebook').value.trim(),
+    youtube: document.getElementById('socialYoutube').value.trim()
+  };
+  localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  showToast('✅ Social links saved!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// FEATURES (Toggle System)
+// ═══════════════════════════════════════════════════════════
+function loadFeatures() {
+  features = JSON.parse(localStorage.getItem(KEYS.FEATURES) || '{}');
+  const grid = document.getElementById('featuresGrid');
+
+  grid.innerHTML = FEATURE_LIST.map(f => {
+    const enabled = features[f.id] !== false;
+    return `
+      <div class="toggle-item">
+        <div class="toggle-item-info">
+          <i class="fas ${f.icon}"></i>
+          <span>${f.name}</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-feature="${f.id}" ${enabled ? 'checked' : ''}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    `;
+  }).join('');
+
+  // Attach listeners
+  grid.querySelectorAll('input[data-feature]').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const featureId = e.target.getAttribute('data-feature');
+      features[featureId] = e.target.checked;
+      localStorage.setItem(KEYS.FEATURES, JSON.stringify(features));
+      showToast(`${e.target.checked ? '✅ Enabled' : '❌ Disabled'}: ${FEATURE_LIST.find(f => f.id === featureId)?.name}`);
+    });
+  });
+}
+
+document.getElementById('enableAllFeatures').addEventListener('click', () => {
+  FEATURE_LIST.forEach(f => features[f.id] = true);
+  localStorage.setItem(KEYS.FEATURES, JSON.stringify(features));
+  loadFeatures();
+  showToast('✅ All features enabled!');
+});
+
+document.getElementById('disableAllFeatures').addEventListener('click', () => {
+  if (!confirm('Disable ALL features? Website empty lagega!')) return;
+  FEATURE_LIST.forEach(f => features[f.id] = false);
+  localStorage.setItem(KEYS.FEATURES, JSON.stringify(features));
+  loadFeatures();
+  showToast('❌ All features disabled!');
+});
+
+document.getElementById('resetFeatures').addEventListener('click', () => {
+  features = {};
+  localStorage.setItem(KEYS.FEATURES, JSON.stringify({}));
+  loadFeatures();
+  showToast('🔄 Reset to default!');
+});
+
+// ═══════════════════════════════════════════════════════════
+// STATS UPDATE
+// ═══════════════════════════════════════════════════════════
+function updateStats() {
+  visitors = JSON.parse(localStorage.getItem(KEYS.VISITORS) || '{}');
+  projects = JSON.parse(localStorage.getItem(KEYS.PROJECTS) || '[]');
+  blogPosts = JSON.parse(localStorage.getItem(KEYS.BLOG) || '[]');
+  sales = JSON.parse(localStorage.getItem(KEYS.SALES) || '[]');
+  chatHistory = JSON.parse(localStorage.getItem(KEYS.CHAT) || '[]');
+  newsletter = JSON.parse(localStorage.getItem(KEYS.NEWSLETTER) || '[]');
+  reviews = JSON.parse(localStorage.getItem(KEYS.REVIEWS) || '[]');
+  appointments = JSON.parse(localStorage.getItem(KEYS.APPOINTMENTS) || '[]');
+
+  document.getElementById('statVisitors').textContent = visitors.total || 0;
+  document.getElementById('statProjects').textContent = projects.length;
+  document.getElementById('statBlog').textContent = blogPosts.length;
+  document.getElementById('statSales').textContent = 'PKR ' + sales.filter(s => s.status === 'paid').reduce((sum, s) => sum + s.amount, 0).toLocaleString();
+  document.getElementById('statChats').textContent = chatHistory.length;
+  document.getElementById('statSubscribers').textContent = newsletter.length;
+  document.getElementById('statReviews').textContent = reviews.length;
+  document.getElementById('statAppointments').textContent = appointments.length;
+}
+
+// ═══════════════════════════════════════════════════════════
+// STORAGE USAGE
+// ═══════════════════════════════════════════════════════════
+function updateStorageUsage() {
+  const container = document.getElementById('storageUsage');
+  if (!container) return;
+
+  let totalSize = 0;
+  const items = [];
+  
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key) && key.startsWith('maasty')) {
+      const size = (localStorage[key].length + key.length) * 2;
+      totalSize += size;
+      items.push({ key, size });
+    }
+  }
+
+  items.sort((a, b) => b.size - a.size);
+
+  const totalMB = (totalSize / 1024 / 1024).toFixed(2);
+  const maxMB = 5;
+  const pct = Math.min(100, (totalSize / (5 * 1024 * 1024)) * 100);
+
+  container.innerHTML = `
+    <div style="margin-bottom:1rem;">
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.4rem;">
+        <span><strong>${totalMB} MB</strong> / ${maxMB} MB (approx limit)</span>
+        <span>${pct.toFixed(1)}%</span>
+      </div>
+      <div style="height:12px; background:rgba(255,255,255,0.05); border-radius:10px; overflow:hidden;">
+        <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#10b981,#6366f1,#a855f7); border-radius:10px;"></div>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Key</th><th>Size</th></tr></thead>
+      <tbody>
+        ${items.map(i => `
+          <tr>
+            <td>${i.key}</td>
+            <td>${(i.size / 1024).toFixed(1)} KB</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+document.getElementById('clearCacheBtn').addEventListener('click', () => {
+  if (!confirm('Clear cache only? (Data will NOT be deleted)')) return;
+  // Just force reload
+  showToast('✅ Cache cleared (data safe)');
+});
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT / IMPORT / RESET
+// ═══════════════════════════════════════════════════════════
+document.getElementById('exportAllBtn').addEventListener('click', exportData);
+document.getElementById('exportDataBtn').addEventListener('click', exportData);
+
+function exportData() {
+  const backup = {
+    version: '5.0',
+    exportedAt: new Date().toISOString(),
+    profile: JSON.parse(localStorage.getItem(KEYS.PROFILE) || '{}'),
+    settings: JSON.parse(localStorage.getItem(KEYS.SETTINGS) || '{}'),
+    projects: JSON.parse(localStorage.getItem(KEYS.PROJECTS) || '[]'),
+    blog: JSON.parse(localStorage.getItem(KEYS.BLOG) || '[]'),
+    sales: JSON.parse(localStorage.getItem(KEYS.SALES) || '[]'),
+    visitors: JSON.parse(localStorage.getItem(KEYS.VISITORS) || '{}'),
+    chatHistory: JSON.parse(localStorage.getItem(KEYS.CHAT) || '[]'),
+    videoMessages: JSON.parse(localStorage.getItem(KEYS.VIDEOS) || '[]'),
+    newsletter: JSON.parse(localStorage.getItem(KEYS.NEWSLETTER) || '[]'),
+    reviews: JSON.parse(localStorage.getItem(KEYS.REVIEWS) || '[]'),
+    appointments: JSON.parse(localStorage.getItem(KEYS.APPOINTMENTS) || '[]'),
+    features: JSON.parse(localStorage.getItem(KEYS.FEATURES) || '{}')
+  };
+  downloadFile(JSON.stringify(backup, null, 2), `maasty-backup-${Date.now()}.json`, 'application/json');
+  showToast('📥 Backup downloaded!');
+}
+
+document.getElementById('exportCodeBtn').addEventListener('click', () => {
+  if (projects.length === 0) { showToast('❌ No projects!', true); return; }
+  const htmlCode = projects.map(p => `
+      <div class="project-card fade-in" data-category="${p.category || 'all'}">
+        <div class="project-image"><img src="${p.image}" alt="${p.title}"></div>
+        <div class="project-info">
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <div class="project-tags">${(p.tags || []).map(t => `<span>${t}</span>`).join('')}</div>
+        </div>
+      </div>`).join('\n');
+  document.getElementById('exportCode').textContent = htmlCode;
+  document.getElementById('exportModal').classList.add('active');
+});
+
+document.getElementById('copyCodeBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('exportCode').textContent).then(() => showToast('📋 Copied!'));
+});
+
+document.getElementById('closeExportBtn').addEventListener('click', () => {
+  document.getElementById('exportModal').classList.remove('active');
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  document.getElementById('importInput').click();
+});
+
+document.getElementById('importInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!confirm('Import backup? Current data will be replaced.')) return;
+      
+      const map = {
+        PROFILE: 'profile',
+        SETTINGS: 'settings',
+        PROJECTS: 'projects',
+        BLOG: 'blog',
+        SALES: 'sales',
+        VISITORS: 'visitors',
+        CHAT: 'chatHistory',
+        VIDEOS: 'videoMessages',
+        NEWSLETTER: 'newsletter',
+        REVIEWS: 'reviews',
+        APPOINTMENTS: 'appointments',
+        FEATURES: 'features'
+      };
+
+      for (const [key, dataKey] of Object.entries(map)) {
+        if (data[dataKey] !== undefined) {
+          localStorage.setItem(KEYS[key], JSON.stringify(data[dataKey]));
+        }
+      }
+
+      showToast('✅ Imported! Reloading...');
+      setTimeout(() => location.reload(), 1500);
+    } catch (err) {
+      showToast('❌ Invalid backup file!', true);
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  if (!confirm('⚠️ Delete ALL data?')) return;
+  if (!confirm('⚠️ This cannot be undone. Sure?')) return;
+  Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+  showToast('🗑️ Reset complete. Reloading...');
+  setTimeout(() => location.reload(), 1000);
+});
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.className = 'toast show' + (isError ? ' error' : '');
+  toast.querySelector('i').className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function downloadFile(content, filename, type = 'text/plain') {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  passwordInput.focus();
+  // Preload voices
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+});
+
+console.log('%c🎛️ MAasty Admin ULTRA+', 'font-size:20px; font-weight:900; color:#6366f1;');
+console.log('%c26 Tabs | 60+ Toggles | Full Control', 'font-size:12px; color:#a855f7;');
+console.log('%cBy Muhammad Ali', 'font-size:11px; color:#ec4899;');
+
+/* ═══════════════════════════════════════════════════════════
+   END OF ADMIN JAVASCRIPT ENGINE
+═══════════════════════════════════════════════════════════ */
+</script>
+
+
+
+</body>
+</html>
