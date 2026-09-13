@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#6366f1",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%236366f1'/><stop offset='1' stop-color='%23a855f7'/></linearGradient></defs><rect fill='url(%23g)' width='192' height='192' rx='40'/><text x='96' y='125' font-family='Poppins,Arial' font-size='90' font-weight='900' fill='white' text-anchor='middle'>M</text></svg>",
@@ -20,8 +20,5 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ],
-  "categories": ["business", "portfolio", "productivity"],
-  "lang": "en",
-  "dir": "ltr"
+  ]
 }

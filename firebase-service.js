@@ -3,24 +3,19 @@
 // ═══════════════════════════════════════════════════════════
 
 import {
-  db, storage,
+  db,
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, where, orderBy, limit, serverTimestamp,
-  ref, uploadBytes, getDownloadURL, deleteObject
+  query, where, orderBy, limit, serverTimestamp
 } from './firebase-config.js';
 
 // ═══════════════════════════════════════════════════════════
-// PROFILE OPERATIONS
+// PROFILE
 // ═══════════════════════════════════════════════════════════
-
 export async function getProfile() {
   try {
     const docRef = doc(db, 'profile', 'main');
     const docSnap = await getDoc(docRef);
-    if (docSnap.exists()) {
-      return docSnap.data();
-    }
-    return null;
+    return docSnap.exists() ? docSnap.data() : null;
   } catch (error) {
     console.error('Error getting profile:', error);
     return null;
@@ -30,11 +25,8 @@ export async function getProfile() {
 export async function saveProfile(profileData) {
   try {
     const docRef = doc(db, 'profile', 'main');
-    await setDoc(docRef, {
-      ...profileData,
-      updatedAt: serverTimestamp()
-    });
-    console.log('✅ Profile saved to Firestore');
+    await setDoc(docRef, { ...profileData, updatedAt: serverTimestamp() });
+    console.log('✅ Profile saved');
     return true;
   } catch (error) {
     console.error('Error saving profile:', error);
@@ -43,9 +35,8 @@ export async function saveProfile(profileData) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// PROJECTS OPERATIONS
+// PROJECTS
 // ═══════════════════════════════════════════════════════════
-
 export async function getProjects() {
   try {
     const q = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
@@ -75,11 +66,7 @@ export async function addProject(projectData) {
 export async function updateProject(projectId, projectData) {
   try {
     const docRef = doc(db, 'projects', projectId);
-    await updateDoc(docRef, {
-      ...projectData,
-      updatedAt: serverTimestamp()
-    });
-    console.log('✅ Project updated');
+    await updateDoc(docRef, { ...projectData, updatedAt: serverTimestamp() });
     return true;
   } catch (error) {
     console.error('Error updating project:', error);
@@ -90,7 +77,6 @@ export async function updateProject(projectId, projectData) {
 export async function deleteProject(projectId) {
   try {
     await deleteDoc(doc(db, 'projects', projectId));
-    console.log('✅ Project deleted');
     return true;
   } catch (error) {
     console.error('Error deleting project:', error);
@@ -99,9 +85,8 @@ export async function deleteProject(projectId) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// BLOG OPERATIONS
+// BLOG
 // ═══════════════════════════════════════════════════════════
-
 export async function getBlogPosts() {
   try {
     const q = query(collection(db, 'blog'), orderBy('createdAt', 'desc'));
@@ -121,17 +106,14 @@ export async function addBlogPost(postData) {
     });
     return docRef.id;
   } catch (error) {
-    console.error('Error adding blog post:', error);
+    console.error('Error adding blog:', error);
     return null;
   }
 }
 
 export async function updateBlogPost(postId, postData) {
   try {
-    await updateDoc(doc(db, 'blog', postId), {
-      ...postData,
-      updatedAt: serverTimestamp()
-    });
+    await updateDoc(doc(db, 'blog', postId), { ...postData, updatedAt: serverTimestamp() });
     return true;
   } catch (error) {
     console.error('Error updating blog:', error);
@@ -150,9 +132,8 @@ export async function deleteBlogPost(postId) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// CONTACT MESSAGES OPERATIONS
+// MESSAGES
 // ═══════════════════════════════════════════════════════════
-
 export async function saveMessage(messageData) {
   try {
     const docRef = await addDoc(collection(db, 'messages'), {
@@ -190,9 +171,8 @@ export async function deleteMessage(messageId) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// VISITOR TRACKING
+// VISITORS
 // ═══════════════════════════════════════════════════════════
-
 export async function trackVisit(visitorData) {
   try {
     const today = new Date().toISOString().split('T')[0];
@@ -231,9 +211,8 @@ export async function getVisitorStats() {
 }
 
 // ═══════════════════════════════════════════════════════════
-// CHAT OPERATIONS
+// CHAT
 // ═══════════════════════════════════════════════════════════
-
 export async function saveChatMessage(chatData) {
   try {
     const docRef = await addDoc(collection(db, 'chats'), {
@@ -264,9 +243,8 @@ export async function getChatMessages(sessionId) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// REVIEWS OPERATIONS
+// REVIEWS
 // ═══════════════════════════════════════════════════════════
-
 export async function getReviews() {
   try {
     const q = query(collection(db, 'reviews'), orderBy('createdAt', 'desc'));
@@ -302,9 +280,8 @@ export async function deleteReview(reviewId) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// SALES OPERATIONS
+// SALES
 // ═══════════════════════════════════════════════════════════
-
 export async function getSales() {
   try {
     const q = query(collection(db, 'sales'), orderBy('date', 'desc'));
@@ -340,12 +317,10 @@ export async function deleteSale(saleId) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// NEWSLETTER OPERATIONS
+// NEWSLETTER
 // ═══════════════════════════════════════════════════════════
-
 export async function subscribeNewsletter(email) {
   try {
-    // Check if already subscribed
     const q = query(collection(db, 'newsletter'), where('email', '==', email));
     const snapshot = await getDocs(q);
     
@@ -373,60 +348,6 @@ export async function getNewsletterSubscribers() {
     console.error('Error getting subscribers:', error);
     return [];
   }
-}
-
-// ═══════════════════════════════════════════════════════════
-// IMAGE UPLOAD TO STORAGE
-// ═══════════════════════════════════════════════════════════
-
-export async function uploadImage(file, path = 'images') {
-  try {
-    const timestamp = Date.now();
-    const fileName = `${path}/${timestamp}_${file.name}`;
-    const storageRef = ref(storage, fileName);
-    
-    await uploadBytes(storageRef, file);
-    const downloadURL = await getDownloadURL(storageRef);
-    
-    console.log('✅ Image uploaded:', downloadURL);
-    return downloadURL;
-  } catch (error) {
-    console.error('Error uploading image:', error);
-    return null;
-  }
-}
-
-export async function deleteImage(imageUrl) {
-  try {
-    const imageRef = ref(storage, imageUrl);
-    await deleteObject(imageRef);
-    return true;
-  } catch (error) {
-    console.error('Error deleting image:', error);
-    return false;
-  }
-}
-
-// ═══════════════════════════════════════════════════════════
-// REALTIME LISTENERS
-// ═══════════════════════════════════════════════════════════
-
-import { onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
-export function listenToProjects(callback) {
-  const q = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
-  return onSnapshot(q, (snapshot) => {
-    const projects = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    callback(projects);
-  });
-}
-
-export function listenToMessages(callback) {
-  const q = query(collection(db, 'messages'), orderBy('createdAt', 'desc'), limit(50));
-  return onSnapshot(q, (snapshot) => {
-    const messages = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    callback(messages);
-  });
 }
 
 console.log('📦 Firebase Service loaded successfully');

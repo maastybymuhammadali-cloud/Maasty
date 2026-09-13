@@ -1,47 +1,39 @@
 // ═══════════════════════════════════════════════════════════
-// OPENROUTER AI INTEGRATION — MAasty Portfolio
-// Free models: Llama 3.3, Gemma 3, DeepSeek, GPT-OSS
+// MAasty Portfolio — AI Module (OpenRouter)
+// No Cloud Function needed — Direct integration
 // ═══════════════════════════════════════════════════════════
 
 // ⚠️ AAPKI OPENROUTER KEY YAHAN PASTE KAREIN
 const OPENROUTER_API_KEY = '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';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-
-// Best free model — automatically rotates between free models
 const DEFAULT_MODEL = 'openrouter/free';
 
 // ═══════════════════════════════════════════════════════════
-// ASK AI — Main Function
+// MAIN FUNCTION — Ask AI
 // ═══════════════════════════════════════════════════════════
-
 export async function askGemini(message, conversationHistory = []) {
   try {
+    if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY.includes('YAHAN')) {
+      throw new Error('OpenRouter key not configured in gemini-ai.js');
+    }
+
     const systemPrompt = `You are Ali, the AI assistant for Muhammad Ali (CEO of MAasty).
-You help visitors with:
-- Information about Muhammad's services (Web Development, Graphic Design, POS Systems)
-- Pricing information
-- Project inquiries
-- Contact details
-- General questions
+Help visitors with: services, pricing, project inquiries, and contact details.
 
-Keep responses friendly, professional, and concise.
-
-Pricing ranges:
+Pricing:
 - Basic Website: PKR 15,000 - 30,000
 - Web Application: PKR 50,000 - 200,000
 - Logo Design: PKR 5,000 - 15,000
 - Full Brand Identity: PKR 25,000 - 75,000
-- POS System: PKR 40,000 - 150,000
 
 For detailed inquiries, suggest WhatsApp: +92 300 0000000
-or Email: ali@maasty.com`;
+or Email: ali@maasty.com
 
-    const messages = [
-      { role: 'system', content: systemPrompt }
-    ];
+Keep responses friendly, professional, and concise.`;
 
-    // Add conversation history
+    const messages = [{ role: 'system', content: systemPrompt }];
+
     conversationHistory.slice(-5).forEach(msg => {
       messages.push({
         role: msg.role === 'user' ? 'user' : 'assistant',
@@ -83,7 +75,6 @@ or Email: ali@maasty.com`;
     }
 
     throw new Error('No response from AI');
-
   } catch (error) {
     console.error('OpenRouter error:', error);
     return {
@@ -97,7 +88,6 @@ or Email: ali@maasty.com`;
 // ═══════════════════════════════════════════════════════════
 // LOCAL FALLBACK — Agar API fail ho jaye
 // ═══════════════════════════════════════════════════════════
-
 export function getLocalReply(message) {
   const msg = (message || '').toLowerCase();
 
@@ -112,7 +102,6 @@ export function getLocalReply(message) {
 • Web Application: PKR 50,000 - 200,000
 • Logo Design: PKR 5,000 - 15,000
 • Full Brand Identity: PKR 25,000 - 75,000
-• POS System: PKR 40,000 - 150,000
 
 Exact quote ke liye WhatsApp: +92 300 0000000`;
   }
@@ -166,4 +155,4 @@ Ya seedha WhatsApp: +92 300 0000000`;
 Urgent inquiry: WhatsApp +92 300 0000000`;
 }
 
-console.log('🤖 OpenRouter AI module loaded');
+console.log('🤖 OpenRouter AI module loaded (No Cloud Function needed)');

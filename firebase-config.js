@@ -1,5 +1,6 @@
 // ═══════════════════════════════════════════════════════════
 // FIREBASE CONFIGURATION
+// MAasty Portfolio — Muhammad Ali
 // ═══════════════════════════════════════════════════════════
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
@@ -24,16 +25,9 @@ import {
   limit, 
   serverTimestamp 
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { 
-  getStorage, 
-  ref, 
-  uploadBytes, 
-  getDownloadURL, 
-  deleteObject 
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-storage.js";
 
 // ═══════════════════════════════════════════════════════════
-// FIREBASE CONFIG (Aapki config)
+// FIREBASE CONFIG — AAPKI DETAILS
 // ═══════════════════════════════════════════════════════════
 const firebaseConfig = {
   apiKey: "AIzaSyBD_Ypm_yAKdxIUzc6RX58iHNkerHmDySc",
@@ -48,17 +42,16 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const storage = getStorage(app);
 
 // ═══════════════════════════════════════════════════════════
-// ANONYMOUS AUTHENTICATION
+// ANONYMOUS AUTH
 // ═══════════════════════════════════════════════════════════
 let currentUser = null;
 
 signInAnonymously(auth)
   .then((userCredential) => {
     currentUser = userCredential.user;
-    console.log('✅ Firebase Auth: Anonymous user signed in', currentUser.uid);
+    console.log('✅ Firebase: Anonymous user signed in', currentUser.uid);
   })
   .catch((error) => {
     console.error('❌ Firebase Auth error:', error);
@@ -66,11 +59,7 @@ signInAnonymously(auth)
 
 onAuthStateChanged(auth, (user) => {
   currentUser = user;
-  if (user) {
-    console.log('👤 User logged in:', user.uid);
-  } else {
-    console.log('🚪 User logged out');
-  }
+  console.log(user ? '👤 User: ' + user.uid : '🚪 No user');
 });
 
 // ═══════════════════════════════════════════════════════════
@@ -80,9 +69,7 @@ export {
   app,
   auth,
   db,
-  storage,
   currentUser,
-  // Firestore functions
   collection,
   doc,
   getDoc,
@@ -95,10 +82,5 @@ export {
   where,
   orderBy,
   limit,
-  serverTimestamp,
-  // Storage functions
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject
+  serverTimestamp
 };

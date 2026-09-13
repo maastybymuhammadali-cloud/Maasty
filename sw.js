@@ -1,11 +1,12 @@
-const CACHE_NAME = 'maasty-v1.0.0';
+// ═══════════════════════════════════════════════════════════
+// MAasty Portfolio — Service Worker (PWA)
+// ═══════════════════════════════════════════════════════════
+
+const CACHE_NAME = 'maasty-v7.0';
 const urlsToCache = [
   './',
   './index.html',
-  './manifest.json',
-  'https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  './manifest.json'
 ];
 
 // Install
@@ -36,6 +37,13 @@ self.addEventListener('activate', (event) => {
 
 // Fetch
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('firebase') || 
+      event.request.url.includes('openrouter') ||
+      event.request.url.includes('googleapis')) {
+    return; // Don't cache API calls
+  }
+  
   event.respondWith(
     caches.match(event.request).then((response) => {
       if (response) return response;

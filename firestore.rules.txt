@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Profile - public read, auth write
+    match /profile/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Projects - public read, auth write
+    match /projects/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Blog - public read, auth write
+    match /blog/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Reviews - public read, auth write
+    match /reviews/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Visitors - public write (for tracking)
+    match /visitors/{doc} {
+      allow read, write: if true;
+    }
+    
+    // Messages - public create, auth read/delete
+    match /messages/{doc} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message']);
+      allow read, delete: if request.auth != null;
+    }
+    
+    // Newsletter - public create, auth read/delete
+    match /newsletter/{doc} {
+      allow create: if request.resource.data.keys().hasAny(['email']);
+      allow read, delete: if request.auth != null;
+    }
+    
+    // Chats - public create, auth read
+    match /chats/{doc} {
+      allow create: if request.resource.data.keys().hasAll(['text', 'sender']);
+      allow read: if request.auth != null;
+    }
+    
+    // Sales - auth only
+    match /sales/{doc} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
