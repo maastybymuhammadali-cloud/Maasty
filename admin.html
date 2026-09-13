@@ -1412,7 +1412,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
-function switchTab(tabName) {
+window.switchTab = function(tabName) {
   const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
   if (btn) btn.click();
 }
@@ -2790,8 +2790,35 @@ window.addEventListener('load', () => {
 console.log('%c🎛️ MAasty Admin ULTRA GLASS', 'font-size:20px;font-weight:900;color:#6366f1;text-shadow:0 0 20px #6366f1;');
 console.log('%c27 Tabs | 36 Toggles | Firebase | OpenRouter AI', 'font-size:12px;color:#a855f7;');
 console.log('%cBy Muhammad Ali', 'font-size:11px;color:#ec4899;');
-</script>
 
+
+
+// ═══════════════════════════════════════════════════════════
+// GLOBAL EXPOSE — Sab functions window pe attach karein
+// ═══════════════════════════════════════════════════════════
+window.switchTab = switchTab;
+window.showToast = showToast;
+window.loadAllData = loadAllData;
+window.loadFirebaseMessages = loadFirebaseMessages;
+window.loadFirebaseProjects = loadFirebaseProjects;
+window.loadFirebaseNewsletter = loadFirebaseNewsletter;
+window.loadFirebaseReviews = loadFirebaseReviews;
+window.loadSalesList = loadSalesList;
+window.loadVisitorData = loadVisitorData;
+window.deleteSale = deleteSale;
+window.deleteMessageFirebase = deleteMessageFirebase;
+window.editProject = editProject;
+window.deleteProjectFirebase = deleteProjectFirebase;
+window.editBlog = editBlog;
+window.deleteBlogFirebase = deleteBlogFirebase;
+window.deleteReviewFirebase = deleteReviewFirebase;
+window.selectTheme = selectTheme;
+window.initQuillEditor = initQuillEditor;
+
+console.log('✅ All functions exposed to window');
+
+
+</script>
 
 
 
