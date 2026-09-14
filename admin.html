@@ -2819,5 +2819,189 @@ console.log('%c27 Tabs | 36 Toggles | Firebase | OpenRouter AI', 'font-size:12px
 console.log('%c✅ All functions exposed to window', 'font-size:12px;color:#10b981;font-weight:700;');
 </script>
 
+
+<!-- ═══════════════════════════════════════════════════════════
+     EMERGENCY FIX — Sab Buttons Attach Karein
+═══════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  console.log('🚨 EMERGENCY FIX loading...');
+
+  // ═══ 1. switchTab — global function ═══
+  window.switchTab = function(tabName) {
+    console.log('switchTab called:', tabName);
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    const btn = document.querySelector('.tab-btn[data-tab="' + tabName + '"]');
+    if (btn) btn.classList.add('active');
+    const content = document.getElementById('tab-' + tabName);
+    if (content) content.classList.add('active');
+  };
+
+  // ═══ 2. showToast — global function ═══
+  window.showToast = function(msg, isError) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    document.getElementById('toastMsg').textContent = msg;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    toast.querySelector('i').className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  };
+
+  // ═══ 3. Tabs — click listeners ═══
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      window.switchTab(this.dataset.tab);
+    });
+  });
+
+  // ═══ 4. Stat widgets — click listeners ═══
+  document.querySelectorAll('.stat-widget').forEach(widget => {
+    const onclick = widget.getAttribute('onclick');
+    if (onclick) {
+      const match = onclick.match(/switchTab\('([^']+)'\)/);
+      if (match) {
+        widget.removeAttribute('onclick');
+        widget.addEventListener('click', function() {
+          window.switchTab(match[1]);
+        });
+      }
+    }
+  });
+
+  // ═══ 5. Save AI Settings ═══
+  const saveGeminiBtn = document.getElementById('saveGeminiBtn');
+  if (saveGeminiBtn) {
+    saveGeminiBtn.addEventListener('click', function() {
+      const settings = JSON.parse(localStorage.getItem('maastySettings') || '{}');
+      settings.gemini = {
+        apiKey: document.getElementById('geminiApiKey').value.trim(),
+        enabled: document.getElementById('geminiEnabled').value === 'true',
+        fallback: document.getElementById('geminiFallback').value === 'true',
+        model: document.getElementById('geminiModel').value,
+        systemPrompt: document.getElementById('geminiSystemPrompt').value.trim()
+      };
+      localStorage.setItem('maastySettings', JSON.stringify(settings));
+      window.showToast('✅ AI settings saved!');
+    });
+  }
+
+  // ═══ 6. Test AI ═══
+  const testGeminiBtn = document.getElementById('testGeminiBtn');
+  if (testGeminiBtn) {
+    testGeminiBtn.addEventListener('click', async function() {
+      const apiKey = document.getElementById('geminiApiKey').value.trim();
+      const model = document.getElementById('geminiModel').value;
+      const result = document.getElementById('geminiTestResult');
+      if (!apiKey || !apiKey.startsWith('sk-or-v1-')) {
+        result.style.display = 'block';
+        result.innerHTML = '<span style="color:#fca5a5;">❌ OpenRouter key chahiye (sk-or-v1-...)</span>';
+        return;
+      }
+      result.style.display = 'block';
+      result.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing AI...';
+      try {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + apiKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [{ role: 'user', content: 'Hello, are you working?' }],
+            max_tokens: 100
+          })
+        });
+        const data = await res.json();
+        if (data.choices && data.choices[0]) {
+          result.innerHTML = '<strong style="color:#4ade80;">✅ AI Working!</strong><br><br>' + data.choices[0].message.content;
+          window.showToast('✅ AI working!');
+        } else {
+          result.innerHTML = '<span style="color:#fbbf24;">⚠️ ' + JSON.stringify(data) + '</span>';
+        }
+      } catch (e) {
+        result.innerHTML = '<span style="color:#fca5a5;">❌ ' + e.message + '</span>';
+      }
+    });
+  }
+
+  // ═══ 7. Save Profile ═══
+  const saveProfileBtn = document.getElementById('saveProfileBtn');
+  if (saveProfileBtn) {
+    saveProfileBtn.addEventListener('click', function() {
+      const profile = JSON.parse(localStorage.getItem('maastyProfile') || '{}');
+      profile.name = document.getElementById('pName').value.trim();
+      profile.title = document.getElementById('pTitle').value.trim();
+      profile.heroAbout = document.getElementById('pAboutEn').value.trim();
+      profile.heroAboutUr = document.getElementById('pAboutUr').value.trim();
+      profile.whatsapp = document.getElementById('pWhatsapp').value.trim();
+      profile.email = document.getElementById('pEmail').value.trim();
+      profile.location = document.getElementById('pLocation').value.trim();
+      localStorage.setItem('maastyProfile', JSON.stringify(profile));
+      window.showToast('✅ Profile saved!');
+    });
+  }
+
+  // ═══ 8. Save Theme ═══
+  const saveThemeBtn = document.getElementById('saveThemeBtn');
+  if (saveThemeBtn) {
+    saveThemeBtn.addEventListener('click', function() {
+      const settings = JSON.parse(localStorage.getItem('maastySettings') || '{}');
+      settings.colors = {
+        primary: document.getElementById('customPrimary').value,
+        secondary: document.getElementById('customSecondary').value,
+        accent: document.getElementById('customAccent').value
+      };
+      localStorage.setItem('maastySettings', JSON.stringify(settings));
+      window.showToast('✅ Theme saved!');
+    });
+  }
+
+  // ═══ 9. Save WhatsApp ═══
+  const saveWaBtn = document.getElementById('saveWaBtn');
+  if (saveWaBtn) {
+    saveWaBtn.addEventListener('click', function() {
+      const settings = JSON.parse(localStorage.getItem('maastySettings') || '{}');
+      settings.whatsapp = {
+        number: document.getElementById('waNumber').value.trim(),
+        tooltip: document.getElementById('waTooltip').value.trim(),
+        message: document.getElementById('waMessage').value.trim(),
+        enabled: document.getElementById('waEnabled').value === 'true'
+      };
+      localStorage.setItem('maastySettings', JSON.stringify(settings));
+      window.showToast('✅ WhatsApp saved!');
+    });
+  }
+
+  // ═══ 10. Save Chat ═══
+  const saveChatBtn = document.getElementById('saveChatBtn');
+  if (saveChatBtn) {
+    saveChatBtn.addEventListener('click', function() {
+      const settings = JSON.parse(localStorage.getItem('maastySettings') || '{}');
+      settings.chat = {
+        name: document.getElementById('chatNameField').value.trim(),
+        status: document.getElementById('chatStatusField').value.trim(),
+        welcome: document.getElementById('chatWelcome').value.trim(),
+        replies: {
+          pricing: document.getElementById('chatPricing').value.trim(),
+          services: document.getElementById('chatServices').value.trim(),
+          contact: document.getElementById('chatContact').value.trim(),
+          project: document.getElementById('chatProject').value.trim(),
+          default: document.getElementById('chatDefault').value.trim()
+        }
+      };
+      localStorage.setItem('maastySettings', JSON.stringify(settings));
+      window.showToast('✅ Chat saved!');
+    });
+  }
+
+  console.log('✅ EMERGENCY FIX loaded — sab buttons attached');
+  console.log('switchTab:', typeof window.switchTab);
+})();
+</script>
+
+
+
 </body>
 </html>
