@@ -2109,7 +2109,7 @@ function loadSalesList() {
 
   const list = document.getElementById('salesList');
   if (sales.length === 0) { list.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No sales</p></div>'; return; }
-  list.innerHTML = `<table class="data-table"><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${sales.slice().reverse().map(s => `<tr><td>${new Date(s.date).toLocaleDateString()}</td><td>${escapeHtml(s.customer)}</td><td>${escapeHtml(s.product)}</td><td>PKR ${s.amount.toLocaleString()}</td><td><span class="badge ${s.status}">${s.status}</span></td><td><button onclick="deleteSale('${s.id}')" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:10px;width:34px;height:34px;cursor:pointer;"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table>`;
+  list.innerHTML = `<table class="data-table"><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${sales.slice().reverse().map(s => `<tr><td>${new Date(s.date).toLocaleDateString()}</td><td>${escapeHtml(s.customer)}</td><td>${escapeHtml(s.product)}</td><td>PKR ${s.amount.toLocaleString()}</td><td><span class="badge ${s.status}">${s.status}</span></td><td><button onclick="deleteSaleFirebase('${s.id}')" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:10px;width:34px;height:34px;cursor:pointer;"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table>`;
 }
 
 document.getElementById('addSaleBtn').addEventListener('click', async () => {
@@ -2128,7 +2128,7 @@ document.getElementById('addSaleBtn').addEventListener('click', async () => {
   } catch (e) { showToast('❌ ' + e.message, true); }
 });
 
-async function deleteSale(id) {
+async function deleteSaleFirebase(id) {
   if (!confirm('Delete?')) return;
   try { await deleteSale(id); } catch(e) {}
   sales = sales.filter(s => String(s.id) !== String(id));
@@ -2796,7 +2796,7 @@ window.loadFirebaseReviews = loadFirebaseReviews;
 window.loadFirebaseBlog = loadFirebaseBlog;
 window.loadSalesList = loadSalesList;
 window.loadVisitorData = loadVisitorData;
-window.deleteSale = deleteSale;
+window.deleteSaleFirebase = deleteSaleFirebase;
 window.deleteMessageFirebase = deleteMessageFirebase;
 window.editProject = editProject;
 window.deleteProjectFirebase = deleteProjectFirebase;
